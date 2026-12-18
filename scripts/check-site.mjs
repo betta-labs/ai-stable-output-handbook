@@ -28,6 +28,17 @@ const metaContent = (html, attribute, value) => {
   const tag = (html.match(/<meta\b[^>]*>/gi) ?? []).find((candidate) => new RegExp(`${attribute}="${value}"`, 'i').test(candidate))
   return tag?.match(/content="([^"]*)"/i)?.[1] ?? ''
 }
+const jsonLd = (html) => {
+  const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+  if (!match) return null
+  try { return JSON.parse(match[1]) } catch { return null }
+}
+const visibleText = (html) => (html.split('<body>')[1] ?? html)
+  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&[a-z]+;/gi, ' ')
+  .replace(/\s+/g, ' ')
 const seenTitles = new Map()
 const seenDescriptions = new Map()
 
@@ -80,6 +91,40 @@ for (const file of await findHtmlFiles(DIST)) {
   }
   for (const signal of ['property="og:title"', 'property="og:image"', 'name="twitter:card"', 'application/ld+json']) {
     if (!html.includes(signal)) failures.push(`${file} 缺少页面级SEO信号：${signal}`)
+  }
+  for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
+    const image = match[0]
+    if (!/alt="[^"]+"/i.test(image)) {
+      const line = html.slice(0, match.index).split('\n').length
+      failures.push(`${file}:${line} 图片缺少有效 alt 属性：${image.slice(0, 120)}`)
+    }
+  }
+  const ogTitle = metaContent(html, 'property', 'og:title')
+  const bareTitle = title.replace(/｜企业 AI 落地实战手册$/, '').trim()
+  if (ogTitle && bareTitle !== ogTitle) failures.push(`${file} 的 <title> 与 og:title 不一致：${bareTitle} / ${ogTitle}`)
+  const ld = jsonLd(html)
+  if (!ld) failures.push(`${file} 的 JSON-LD 无法解析或缺失。`)
+  else {
+    const graph = ld['@graph'] ?? []
+    const crumb = graph.find((node) => node['@type'] === 'BreadcrumbList')
+    if (crumb) {
+      const urls = crumb.itemListElement.map((item) => item.item)
+      if (new Set(urls).size !== urls.length) failures.push(`${file} 的面包屑包含重复 URL：${urls.join(' → ')}`)
+    }
+    const book = graph.find((node) => node['@type'] === 'Book')
+    if (book && book['@id'] !== 'https://handbook.sanage.xyz/#book') failures.push(`${file} 的 Book 实体缺少稳定 @id。`)
+    if (file === 'index.html' && !book) failures.push('首页缺少 Book 实体。')
+    const article = graph.find((node) => node['@type'] === 'Article')
+    if (article) {
+      if (!article['@id']) failures.push(`${file} 的 Article 缺少 @id。`)
+      if (article.datePublished) failures.push(`${file} 仍声明无逐页依据的 datePublished。`)
+      if (article.isPartOf?.['@id'] !== 'https://handbook.sanage.xyz/#book') failures.push(`${file} 的 Article.isPartOf 未引用单一 Book 实体。`)
+    }
+    const faq = graph.find((node) => node['@type'] === 'FAQPage')
+    if (faq) {
+      const answer = faq.mainEntity[0].acceptedAnswer.text
+      if (!visibleText(html).includes(answer)) failures.push(`${file} 的 FAQPage 答案与正文可见文本不一致。`)
+    }
   }
   if (title) {
     const prior = seenTitles.get(title)

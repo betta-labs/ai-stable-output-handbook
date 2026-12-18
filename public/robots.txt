@@ -1,5 +1,14 @@
 # https://handbook.sanage.xyz/robots.txt
-# 企业 AI 落地实战手册 - 允许主流搜索引擎与 AI 检索爬虫
+# 企业 AI 落地实战手册
+#
+# 通配规则已对所有爬虫开放抓取。下面按厂商分组显式列出主要的 AI 检索/抓取 User-agent，
+# 目的是便于人工核对与后续按 UA 精细化控制；当前均为 Allow: /，与通配规则一致。
+#
+# 概念说明：Google-Extended、Applebot-Extended 是训练与 grounding 用途的控制 token，
+# 不是抓取 User-agent，写成 User-agent 规则不产生任何效果；如需退出模型训练，应在
+# 对应平台的站点级设置中处理。
+# Googlebot、Bingbot、CCBot、Applebot、DuckDuckBot，以及 Meta-ExternalAgent、
+# Amazonbot、Bytespider、Diffbot 等均由通配规则覆盖，此处不重复声明。
 
 User-agent: *
 Allow: /
@@ -29,27 +38,6 @@ User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: Claude-User
-Allow: /
-
-# ---------- Google ----------
-User-agent: Googlebot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-# ---------- Microsoft / Bing / Copilot ----------
-User-agent: Bingbot
-Allow: /
-
-# ---------- 其他常见爬虫 ----------
-User-agent: CCBot
-Allow: /
-
-User-agent: Applebot
-Allow: /
-
-User-agent: DuckDuckBot
 Allow: /
 
 # Sitemap
