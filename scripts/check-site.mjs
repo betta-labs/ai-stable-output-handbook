@@ -10,7 +10,7 @@ const normalizedBase = (() => {
   const trimmed = expectedBase.trim().replace(/^\/+|\/+$/g, '')
   return trimmed ? `/${trimmed}/` : '/'
 })()
-const requiredFiles = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'og-handbook.svg', 'og-handbook.png', 'handbook/preface.html', 'handbook/ai-strategy-and-alignment.html', 'templates.html', 'lightweight-start.html', 'download.html', 'quickstart.html', 'executive-summary.html', 'learn/enterprise-ai/index.html', 'learn/ai-agent/index.html', 'learn/ai-reliability/index.html', 'about.html']
+const requiredFiles = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'og-handbook.svg', 'og-handbook.png', 'og-handbook-chapters.png', 'og-handbook-appendices.png', 'og-handbook-learn.png', 'og-handbook-cases.png', 'llms.txt', 'llms-full.txt', 'feed.xml', 'handbook/preface.html', 'handbook/ai-strategy-and-alignment.html', 'templates.html', 'lightweight-start.html', 'download.html', 'quickstart.html', 'executive-summary.html', 'learn/enterprise-ai/index.html', 'learn/ai-agent/index.html', 'learn/ai-reliability/index.html', 'about.html']
 const failures = []
 
 async function findHtmlFiles(directory, prefix = '') {
@@ -37,7 +37,10 @@ const visibleText = (html) => (html.split('<body>')[1] ?? html)
   .replace(/<script[\s\S]*?<\/script>/gi, ' ')
   .replace(/<style[\s\S]*?<\/style>/gi, ' ')
   .replace(/<[^>]+>/g, ' ')
-  .replace(/&[a-z]+;/gi, ' ')
+  .replace(/&quot;/gi, '"')
+  .replace(/&amp;/gi, '&')
+  .replace(/&lt;/gi, '<')
+  .replace(/&gt;/gi, '>')
   .replace(/\s+/g, ' ')
 const seenTitles = new Map()
 const seenDescriptions = new Map()
@@ -74,6 +77,39 @@ if (!/https:\/\/handbook\.sanage\.xyz\/<\/loc><lastmod>[^<]*<\/lastmod><changefr
   failures.push('首页在站点地图中应标记为 weekly / priority 1.0。')
 }
 
+// ---- GEO 入口：清单必须完整且每条链接都命中线上 canonical ----
+const SITE = 'https://handbook.sanage.xyz'
+const canonicals = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]))
+const llms = await readFile(path.join(DIST, 'llms.txt'), 'utf8').catch(() => '')
+const llmsFull = await readFile(path.join(DIST, 'llms-full.txt'), 'utf8').catch(() => '')
+const feed = await readFile(path.join(DIST, 'feed.xml'), 'utf8').catch(() => '')
+const selfLinks = new Set([`${SITE}/llms-full.txt`, `${SITE}/feed.xml`])
+const llmsLinks = [...llms.matchAll(/\]\((https:\/\/handbook\.sanage\.xyz\/[^)]*)\)/g)].map((match) => match[1])
+if (!llms.startsWith('# 企业 AI 落地实战手册')) failures.push('llms.txt 缺少标准 H1 项目名。')
+if (!llms.includes('> ')) failures.push('llms.txt 缺少块引用摘要。')
+for (const link of llmsLinks) {
+  if (!selfLinks.has(link) && !canonicals.has(link)) failures.push(`llms.txt 中的链接未命中 canonical：${link}`)
+}
+const listed = new Set(llmsLinks.filter((link) => !selfLinks.has(link)))
+if (canonicals.size && listed.size !== canonicals.size) {
+  failures.push(`llms.txt 覆盖不完整：列出 ${listed.size} 条，canonical 共 ${canonicals.size} 条。`)
+}
+if (!llmsFull.includes('URL: https://handbook.sanage.xyz/')) failures.push('llms-full.txt 未包含首页正文条目。')
+if (!feed.includes('<rss version="2.0"') || !feed.includes('<item>')) failures.push('feed.xml 不是有效的 RSS 2.0 订阅源。')
+const feedLinks = [...feed.matchAll(/<link>([^<]+)<\/link>/g)].map((match) => match[1])
+for (const link of feedLinks) {
+  if (link !== `${SITE}/` && !canonicals.has(link)) failures.push(`feed.xml 中的链接未命中 canonical：${link}`)
+}
+
+// 分组分享图：按路由前缀选择，避免 56 页共用一张卡片。
+const ogGroupFor = (file) => {
+  if (file.startsWith('handbook/')) return 'og-handbook-chapters.png'
+  if (file.startsWith('appendices/') || file === 'templates.html') return 'og-handbook-appendices.png'
+  if (file.startsWith('learn/')) return 'og-handbook-learn.png'
+  if (/^(cases|evidence|facts)\//.test(file)) return 'og-handbook-cases.png'
+  return 'og-handbook.png'
+}
+
 for (const file of await findHtmlFiles(DIST)) {
   const html = await readFile(path.join(DIST, file), 'utf8')
   if (file === '404.html') continue
@@ -92,6 +128,10 @@ for (const file of await findHtmlFiles(DIST)) {
   for (const signal of ['property="og:title"', 'property="og:image"', 'name="twitter:card"', 'application/ld+json']) {
     if (!html.includes(signal)) failures.push(`${file} 缺少页面级SEO信号：${signal}`)
   }
+  const expectedOg = `${SITE}/${ogGroupFor(file)}`
+  const ogImage = metaContent(html, 'property', 'og:image')
+  if (ogImage !== expectedOg) failures.push(`${file} 应使用分组分享图 ${ogGroupFor(file)}，实际为 ${ogImage}。`)
+  if (!metaContent(html, 'property', 'og:image:alt')) failures.push(`${file} 缺少 og:image:alt。`)
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
     const image = match[0]
     if (!/alt="[^"]+"/i.test(image)) {
@@ -101,7 +141,10 @@ for (const file of await findHtmlFiles(DIST)) {
   }
   const ogTitle = metaContent(html, 'property', 'og:title')
   const bareTitle = title.replace(/｜企业 AI 落地实战手册$/, '').trim()
-  if (ogTitle && bareTitle !== ogTitle) failures.push(`${file} 的 <title> 与 og:title 不一致：${bareTitle} / ${ogTitle}`)
+  // 首页刻意使用 titleTemplate: false 与带副标题的 <title>，只要求品牌名前缀一致。
+  if (ogTitle && (file === 'index.html' ? !bareTitle.startsWith(ogTitle) : bareTitle !== ogTitle)) {
+    failures.push(`${file} 的 <title> 与 og:title 不一致：${bareTitle} / ${ogTitle}`)
+  }
   const ld = jsonLd(html)
   if (!ld) failures.push(`${file} 的 JSON-LD 无法解析或缺失。`)
   else {
@@ -123,7 +166,8 @@ for (const file of await findHtmlFiles(DIST)) {
     const faq = graph.find((node) => node['@type'] === 'FAQPage')
     if (faq) {
       const answer = faq.mainEntity[0].acceptedAnswer.text
-      if (!visibleText(html).includes(answer)) failures.push(`${file} 的 FAQPage 答案与正文可见文本不一致。`)
+      const normalized = (text) => text.replace(/\s/g, '')
+      if (!normalized(visibleText(html)).includes(normalized(answer))) failures.push(`${file} 的 FAQPage 答案与正文可见文本不一致。`)
     }
   }
   if (title) {

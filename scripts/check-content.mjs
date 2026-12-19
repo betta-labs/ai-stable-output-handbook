@@ -5,7 +5,7 @@ import { access, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const ROOT = process.cwd()
-const EXCLUDED_DIRECTORIES = new Set(['.git', '.github', '.handbook', '.vitepress', 'node_modules', 'public', 'scripts', '.ropeproject'])
+const EXCLUDED_DIRECTORIES = new Set(['.git', '.github', '.handbook', '.vitepress', 'node_modules', 'public', 'scripts', '.ropeproject', '.workbuddy', '.pnpm-store'])
 const EXCLUDED_FILES = new Set(['README.md', 'index.md', 'start.md', 'templates.md', 'cases.md', 'download.md', 'updates.md'])
 const markdownLink = /!?\[[^\]]*]\(([^)\s]+)(?:\s+['"][^'"]*['"])?\)/g
 
