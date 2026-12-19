@@ -22,6 +22,17 @@ const BASE = (() => {
 })()
 const assetUrl = (file: string) => `${BASE}${file.replace(/^\//, '')}`
 const OG_IMAGE = `${SITE_URL}/og-handbook.png`
+const OG_IMAGE_ALT = '企业 AI 落地实战手册：从最小闭环到可复核、可维护、可接管的运行系统'
+const OG_GROUPS: { test: (route: string) => boolean; image: string; alt: string }[] = [
+  { test: (route) => route.startsWith('/handbook/'), image: `${SITE_URL}/og-handbook-chapters.png`, alt: '企业 AI 落地实战手册·手册正文：16 章方法体系，从自诊断到治理、评测与合规回退' },
+  { test: (route) => route.startsWith('/appendices/') || route === '/templates', image: `${SITE_URL}/og-handbook-appendices.png`, alt: '企业 AI 落地实战手册·附录 A–G：清单模板、指标口径与故障案例集' },
+  { test: (route) => route.startsWith('/learn/'), image: `${SITE_URL}/og-handbook-learn.png`, alt: '企业 AI 落地实战手册·专题速查：落地、ROI、Agent 治理与稳定产出' },
+  { test: (route) => /^\/(cases|evidence|facts)(\/|$)/.test(route), image: `${SITE_URL}/og-handbook-cases.png`, alt: '企业 AI 落地实战手册·案例与证据：公开案例、试点证据包与事实卡' }
+]
+function ogFor(source: string): { image: string; alt: string } {
+  const route = routeForSource(source)
+  return OG_GROUPS.find((group) => group.test(route)) ?? { image: OG_IMAGE, alt: OG_IMAGE_ALT }
+}
 const AUTHOR_URL = `${SITE_URL}/appendices/about-the-author`
 const PUBLISHER = { '@type': 'Organization', name: 'SANAGE', url: 'https://sanage.xyz/' }
 
@@ -237,6 +248,7 @@ export default defineConfig({
     ['meta', { name: 'color-scheme', content: 'light' }],
     ['link', { rel: 'icon', href: assetUrl('brand-mark.svg'), type: 'image/svg+xml' }],
     ['link', { rel: 'manifest', href: assetUrl('site.webmanifest') }],
+    ['link', { rel: 'alternate', type: 'application/rss+xml', title: '企业 AI 落地实战手册更新', href: assetUrl('feed.xml') }],
     ['link', { rel: 'preconnect', href: 'https://www.googletagmanager.com' }],
     ['script', { async: '', src: 'https://www.googletagmanager.com/gtag/js?id=G-13K05JQ5Z9' }],
     ['script', {}, "window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function(){window.dataLayer.push(arguments)}; window.gtag('js', new Date()); window.gtag('config', 'G-13K05JQ5Z9', { send_page_view: false });"]
@@ -278,11 +290,12 @@ export default defineConfig({
     const lastUpdated = context.pageData.lastUpdated ? new Date(context.pageData.lastUpdated).toISOString() : undefined
     // 没有逐页可靠的首次发布日期，宁可不声明 datePublished，只保留可核验的 dateModified。
     const breadcrumb = buildBreadcrumb(source, title, canonicalUrl)
+    const og = ogFor(source)
     const faqEntry = learnFaqAnswers[source]
     const schema = isHome
       ? { '@context': 'https://schema.org', '@graph': [
         { '@type': 'WebSite', '@id': WEBSITE_ID, name: '企业 AI 落地实战手册', url: SITE_URL, inLanguage: 'zh-Hans', description: DEFAULT_DESCRIPTION, publisher: PUBLISHER },
-        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', version: '2.1.0', inLanguage: 'zh-Hans', author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: OG_IMAGE, description: DEFAULT_DESCRIPTION }
+        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', version: '2.1.0', inLanguage: 'zh-Hans', author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: og.image, description: DEFAULT_DESCRIPTION }
       ] }
       : isAbout
         ? { '@context': 'https://schema.org', '@graph': [
@@ -290,7 +303,7 @@ export default defineConfig({
           { '@type': 'BreadcrumbList', itemListElement: breadcrumb }
         ] }
         : { '@context': 'https://schema.org', '@graph': [
-          { '@type': 'Article', '@id': `${canonicalUrl}#article`, headline: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }, image: OG_IMAGE, ...(lastUpdated ? { dateModified: lastUpdated } : {}), author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, isPartOf: { '@id': BOOK_ID } },
+          { '@type': 'Article', '@id': `${canonicalUrl}#article`, headline: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }, image: og.image, ...(lastUpdated ? { dateModified: lastUpdated } : {}), author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, isPartOf: { '@id': BOOK_ID } },
           ...(faqEntry ? [{
             '@type': 'FAQPage',
             mainEntity: [{ '@type': 'Question', name: faqEntry.q, acceptedAnswer: { '@type': 'Answer', text: faqEntry.a } }]
@@ -307,17 +320,17 @@ export default defineConfig({
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: canonicalUrl }],
-      ['meta', { property: 'og:image', content: OG_IMAGE }],
-      ['meta', { property: 'og:image:secure_url', content: OG_IMAGE }],
+      ['meta', { property: 'og:image', content: og.image }],
+      ['meta', { property: 'og:image:secure_url', content: og.image }],
       ['meta', { property: 'og:image:type', content: 'image/png' }],
       ['meta', { property: 'og:image:width', content: '1200' }],
       ['meta', { property: 'og:image:height', content: '630' }],
-      ['meta', { property: 'og:image:alt', content: '企业 AI 落地实战手册：从最小闭环到可复核、可维护、可接管的运行系统' }],
+      ['meta', { property: 'og:image:alt', content: og.alt }],
       ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],
-      ['meta', { name: 'twitter:image', content: OG_IMAGE }],
-      ['meta', { name: 'twitter:image:alt', content: '企业 AI 落地实战手册：从最小闭环到可复核、可维护、可接管的运行系统' }],
+      ['meta', { name: 'twitter:image', content: og.image }],
+      ['meta', { name: 'twitter:image:alt', content: og.alt }],
       ...(!isHome && lastUpdated ? [['meta', { property: 'article:modified_time', content: lastUpdated }]] : []),
       ['script', { type: 'application/ld+json' }, JSON.stringify(schema)]
     ]

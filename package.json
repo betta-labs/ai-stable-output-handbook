@@ -6,10 +6,12 @@
   "description": "《企业 AI 落地实战手册》的VitePress阅读站与内容校验工具。",
   "scripts": {
     "docs:dev": "vitepress dev .",
-    "docs:build": "vitepress build .",
+    "docs:build": "vitepress build . && pnpm generate:geo",
     "docs:preview": "vitepress preview .",
     "lint:content": "node scripts/check-content.mjs",
     "test:site": "node scripts/check-site.mjs",
+    "generate:geo": "node scripts/generate-geo.mjs",
+    "generate:og": "node scripts/generate-og.mjs",
     "verify": "pnpm lint:content && pnpm docs:build && pnpm test:site",
     "verify:project-pages": "pnpm lint:content && VITEPRESS_BASE=/ai-stable-output-handbook/ pnpm docs:build && VITEPRESS_EXPECTED_BASE=/ai-stable-output-handbook/ pnpm test:site"
   },
