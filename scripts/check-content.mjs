@@ -344,10 +344,10 @@ if (!errors.length) {
 
 // —— 概念一致性门禁：冻结表、附录 F 词条、四组边界与章节分工 ——
 {
+  // 冻结版概念表是本地术语裁决记录（.handbook 不随仓库发布）。存在时校验其裁决完整性；
+  // 克隆仓库或 CI 中没有该文件时跳过此段，书稿侧的术语与边界声明由下方断言继续保证。
   const conceptTablePath = path.join(ROOT, '.handbook', '概念权威定义表-冻结版-2026-12-22.md')
-  if (!(await exists(conceptTablePath))) {
-    errors.push('缺少 v3.0 概念权威定义表冻结版，正文与附录 F 的术语裁决将失去依据')
-  } else {
+  if (await exists(conceptTablePath)) {
     const table = await readFile(conceptTablePath, 'utf8')
     for (const section of ['四组重点边界', '权威定义位置表', '六条待解决问题的裁决', 'C1–C5', '统一使用规则']) {
       if (!table.includes(section)) errors.push(`概念权威定义表冻结版：缺少「${section}」`)
