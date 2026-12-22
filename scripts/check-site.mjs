@@ -10,7 +10,7 @@ const normalizedBase = (() => {
   const trimmed = expectedBase.trim().replace(/^\/+|\/+$/g, '')
   return trimmed ? `/${trimmed}/` : '/'
 })()
-const requiredFiles = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'og-handbook.svg', 'og-handbook.png', 'og-handbook-chapters.png', 'og-handbook-appendices.png', 'og-handbook-learn.png', 'og-handbook-cases.png', 'llms.txt', 'llms-full.txt', 'feed.xml', 'handbook/preface.html', 'handbook/ai-strategy-and-alignment.html', 'templates.html', 'lightweight-start.html', 'download.html', 'quickstart.html', 'executive-summary.html', 'learn/enterprise-ai/index.html', 'learn/ai-agent/index.html', 'learn/ai-reliability/index.html', 'about.html']
+const requiredFiles = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest', 'favicon.ico', 'apple-touch-icon.png', 'og-handbook.svg', 'og-handbook.png', 'og-handbook-chapters.png', 'og-handbook-appendices.png', 'og-handbook-learn.png', 'og-handbook-cases.png', 'llms.txt', 'llms-full.txt', 'feed.xml', 'handbook/preface.html', 'handbook/ai-strategy-and-alignment.html', 'templates.html', 'lightweight-start.html', 'download.html', 'quickstart.html', 'executive-summary.html', 'learn/enterprise-ai/index.html', 'learn/ai-agent/index.html', 'learn/ai-reliability/index.html', 'about.html']
 const failures = []
 
 async function findHtmlFiles(directory, prefix = '') {
@@ -52,7 +52,7 @@ for (const file of requiredFiles) {
 const index = await readFile(path.join(DIST, 'index.html'), 'utf8').catch(() => '')
 const sitemap = await readFile(path.join(DIST, 'sitemap.xml'), 'utf8').catch(() => '')
 const robots = await readFile(path.join(DIST, 'robots.txt'), 'utf8').catch(() => '')
-for (const signal of ['rel="canonical"', 'name="robots"', 'property="og:title"', 'property="og:image:width"', 'name="twitter:card"', 'application/ld+json', 'G-13K05JQ5Z9', 'lang="zh-Hans"']) {
+for (const signal of ['rel="canonical"', 'name="robots"', 'property="og:title"', 'property="og:image:width"', 'name="twitter:card"', 'application/ld+json', 'G-13K05JQ5Z9', 'lang="zh-Hans"', 'rel="apple-touch-icon"', 'href="/favicon.ico"']) {
   if (!index.includes(signal)) failures.push(`首页缺少SEO信号：${signal}`)
 }
 if (normalizedBase !== '/' && !index.includes(`href="${normalizedBase}assets/`)) {
@@ -72,6 +72,12 @@ if (!sitemap.includes('https://handbook.sanage.xyz/learn/enterprise-ai')) failur
 if (!sitemap.includes('https://handbook.sanage.xyz/about')) failures.push('站点地图未包含关于作者页面。')
 if (!robots.includes('https://handbook.sanage.xyz/sitemap.xml')) failures.push('robots.txt 未声明站点地图。')
 if (sitemap.includes('https://handbook.sanage.xyz/404')) failures.push('站点地图不应包含 404 页面。')
+for (const entry of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  if (!entry[1].includes('<lastmod>')) {
+    const loc = entry[1].match(/<loc>([^<]+)<\/loc>/)?.[1] ?? '(未知 URL)'
+    failures.push(`sitemap 条目缺少 lastmod：${loc}`)
+  }
+}
 if (!sitemap.includes('<loc>https://handbook.sanage.xyz/</loc><lastmod>')) failures.push('站点地图缺少首页条目。')
 if (!/https:\/\/handbook\.sanage\.xyz\/<\/loc><lastmod>[^<]*<\/lastmod><changefreq>weekly<\/changefreq><priority>1\.0<\/priority>/.test(sitemap)) {
   failures.push('首页在站点地图中应标记为 weekly / priority 1.0。')
@@ -119,6 +125,8 @@ for (const file of await findHtmlFiles(DIST)) {
   const robotsMeta = metaContent(html, 'name', 'robots')
   if (!title) failures.push(`${file} 缺少页面标题。`)
   if (!description) failures.push(`${file} 缺少页面摘要。`)
+  else if (description.length < 50) failures.push(`${file} 页面摘要过短（${description.length} 字），不利于搜索结果摘录。`)
+  if (title.length > 70) failures.push(`${file} 页面标题过长（${title.length} 字），搜索结果会被截断。`)
   if (!canonical.startsWith('https://handbook.sanage.xyz/')) failures.push(`${file} 缺少自定义域名canonical。`)
   if (/^learn\/[^/]+\/index\.html$/.test(file) && !canonical.endsWith('/')) failures.push(`${file} 的 canonical 应为目录式（带尾斜杠）。`)
   if (!robotsMeta.includes('index, follow')) failures.push(`${file} 缺少可索引robots规则。`)
@@ -161,7 +169,40 @@ for (const file of await findHtmlFiles(DIST)) {
     if (article) {
       if (!article['@id']) failures.push(`${file} 的 Article 缺少 @id。`)
       if (article.datePublished) failures.push(`${file} 仍声明无逐页依据的 datePublished。`)
+      if (!article.dateModified) failures.push(`${file} 的 Article 缺少可核验的 dateModified。`)
       if (article.isPartOf?.['@id'] !== 'https://handbook.sanage.xyz/#book') failures.push(`${file} 的 Article.isPartOf 未引用单一 Book 实体。`)
+    }
+    if (file === 'index.html' && book) {
+      const parts = book.hasPart ?? []
+      if (parts.length < 18) failures.push(`首页 Book.hasPart 应列出正文各章，当前仅 ${parts.length} 项。`)
+      if (parts.some((part) => !String(part.url ?? '').startsWith('https://handbook.sanage.xyz/'))) failures.push('首页 Book.hasPart 存在非本站 URL。')
+      if (!graph.some((node) => node['@type'] === 'Organization' && node['@id'] === 'https://handbook.sanage.xyz/#publisher')) failures.push('首页缺少出版方 Organization 实体。')
+      if (!graph.some((node) => node['@type'] === 'Person' && node['@id'] === 'https://handbook.sanage.xyz/#author')) failures.push('首页缺少作者 Person 实体。')
+    }
+    const termSet = graph.find((node) => node['@type'] === 'DefinedTermSet')
+    if (file === 'appendices/glossary.html') {
+      if (!termSet) failures.push('术语表缺少 DefinedTermSet 结构化数据。')
+      else {
+        const terms = termSet.hasDefinedTerm ?? []
+        if (terms.length < 40) failures.push(`术语表 DefinedTermSet 词条过少：${terms.length} 条。`)
+        const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((match) => match[1]))
+        for (const term of terms) {
+          const anchor = String(term.url ?? '').split('#')[1]
+          if (!anchor || !ids.has(anchor)) failures.push(`术语表 DefinedTerm 锚点无效：${term.name}`)
+        }
+      }
+    }
+    const itemList = graph.find((node) => node['@type'] === 'ItemList')
+    if (file === 'templates.html' || file === 'appendices/reusable-checklists-and-templates.html') {
+      if (!itemList) failures.push(`${file} 缺少模板 ItemList 结构化数据。`)
+      else {
+        if (itemList.numberOfItems !== 55 || itemList.itemListElement?.length !== 55) failures.push(`${file} 的模板 ItemList 应为 55 项。`)
+        const appendix = await readFile(path.join(DIST, 'appendices/reusable-checklists-and-templates.html'), 'utf8').catch(() => '')
+        for (const item of itemList.itemListElement ?? []) {
+          const anchor = String(item.url ?? '').split('#')[1]
+          if (!anchor || !appendix.includes(`id="${anchor}"`)) failures.push(`${file} 的模板条目不指向真实锚点：${item.name}`)
+        }
+      }
     }
     const faq = graph.find((node) => node['@type'] === 'FAQPage')
     if (faq) {

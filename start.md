@@ -1,6 +1,6 @@
 ---
 title: 从问题开始
-description: 用常见企业AI约束，定位《企业 AI 落地实战手册》的推荐阅读路径。
+description: 遇到企业 AI 落地、Agent 治理、输出质量或 ROI 测算等具体约束时，按问题定位《企业 AI 落地实战手册》的推荐阅读路径、对应章节与可直接取用的模板。
 pageClass: topic-page
 outline: false
 aside: false

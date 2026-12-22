@@ -1,6 +1,6 @@
 ---
 title: 更新与版本说明
-description: 查看《企业 AI 落地实战手册》v3.0.0 的范围、事实边界与后续维护方式。
+description: 查看《企业 AI 落地实战手册》v3.0.0 的范围、事实边界与后续维护方式，了解 v3.0 三轮编辑的变更内容、版本号单一来源与发布前验证要求。
 outline: false
 editLink: false
 ---

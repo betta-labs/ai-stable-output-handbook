@@ -70,6 +70,16 @@ async function main() {
   if (!entries.length) throw new Error('sitemap.xml 中没有可用于生成 GEO 清单的条目。')
   const fallbackLastmod = entries.map((entry) => entry.lastmod).filter(Boolean).sort().at(-1)
     ?? new Date().toISOString().slice(0, 10)
+  // 新页面在首次提交前没有 git 历史，VitePress 会漏写 lastmod；sitemap 本身也要补齐，
+  // 不能只在 llms / feed 的派生数据里补，否则 Google 读到的仍是缺失 lastmod 的版本。
+  const missingLastmod = entries.filter((entry) => !entry.lastmod)
+  if (missingLastmod.length) {
+    let patched = sitemap
+    for (const entry of missingLastmod) {
+      patched = patched.replace(`<loc>${entry.url}</loc></url>`, `<loc>${entry.url}</loc><lastmod>${fallbackLastmod}</lastmod></url>`)
+    }
+    await writeFile(path.join(DIST, 'sitemap.xml'), patched, 'utf8')
+  }
   for (const entry of entries) if (!entry.lastmod) entry.lastmod = fallbackLastmod
 
   const pages = []

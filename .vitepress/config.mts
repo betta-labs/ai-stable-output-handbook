@@ -34,7 +34,9 @@ function ogFor(source: string): { image: string; alt: string } {
   return OG_GROUPS.find((group) => group.test(route)) ?? { image: OG_IMAGE, alt: OG_IMAGE_ALT }
 }
 const AUTHOR_URL = `${SITE_URL}/appendices/about-the-author`
-const PUBLISHER = { '@type': 'Organization', name: 'SANAGE', url: 'https://sanage.xyz/' }
+const AUTHOR_ID = `${SITE_URL}/#author`
+const PUBLISHER_ID = `${SITE_URL}/#publisher`
+const PUBLISHER = { '@type': 'Organization', '@id': PUBLISHER_ID, name: 'SANAGE', url: 'https://sanage.xyz/' }
 
 // VitePress 死链检查按源码路径比较，而本站把源码重写为英文路由；
 // 这里从 pageRoutes 生成合法路径白名单（含路由与源码两种形式），避免误报。
@@ -190,6 +192,71 @@ for (const [source, q] of Object.entries(learnFaqQuestions)) {
   if (a) learnFaqAnswers[source] = { q, a }
 }
 
+// ---- 结构化数据的单一来源辅助：直接从正文/路由派生，避免另维护一份清单 ----
+const sourceCache = new Map<string, string>()
+function readSource(source: string): string {
+  if (!sourceCache.has(source)) {
+    let content = ''
+    try { content = readFileSync(path.join(ROOT, source), 'utf8') } catch { /* 源文件缺失时留空 */ }
+    sourceCache.set(source, content)
+  }
+  return sourceCache.get(source)!
+}
+const stripInline = (text: string) => text
+  .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  .replace(/\*\*([^*]+)\*\*/g, '$1')
+  .replace(/`([^`]+)`/g, '$1')
+  .replace(/\s+/g, ' ')
+  .trim()
+// 与 VitePress 标题锚点规则一致：小写、空白与西文标点折叠为连字符，保留中文顿号。
+const slugifyHeading = (text: string) => text.trim().toLowerCase()
+  .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/：（）【】《》，。；！？—…]/g, '-')
+  .replace(/[^\p{L}\p{N}、-]/gu, '-')
+  .replace(/-+/g, '-')
+  .replace(/^-+|-+$/g, '')
+
+const GLOSSARY_SOURCE = '22-附录F-术语表.md'
+const APPENDIX_A_SOURCE = '17-附录A-可直接复用的清单与模板.md'
+const APPENDIX_A_ROUTE = routeForSource(APPENDIX_A_SOURCE)
+
+function chapterParts() {
+  return Object.keys(pageRoutes)
+    .filter((source) => /^01-开篇|^(0[1-9]|1[0-6])-第[0-9]+章|^24-后记/.test(source))
+    .map((source) => ({
+      '@type': 'Chapter',
+      name: pageMeta[source]?.title ?? source,
+      url: `${SITE_URL}${routeForSource(source)}`
+    }))
+}
+
+function glossaryTerms() {
+  const lines = readSource(GLOSSARY_SOURCE).split('\n')
+  const terms: Array<{ name: string; description: string }> = []
+  for (let i = 0; i < lines.length; i++) {
+    const heading = lines[i].match(/^### (.+)$/)
+    if (!heading) continue
+    const name = heading[1].trim()
+    let description = ''
+    for (let j = i + 1; j < lines.length; j++) {
+      const line = lines[j].trim()
+      if (line.startsWith('#')) break
+      if (!line || line.startsWith('|') || line.startsWith('>') || line.startsWith('-') || line.startsWith('<')) continue
+      description = stripInline(line)
+      break
+    }
+    if (description) terms.push({ name, description })
+  }
+  return terms
+}
+
+function templateIndex() {
+  return readSource(APPENDIX_A_SOURCE).split('\n')
+    .map((line) => line.match(/^## (\d+)\. (.+)$/))
+    .filter((match): match is RegExpMatchArray => Boolean(match) && Number(match[1]) >= 1)
+    .map((match) => ({ n: Number(match[1]), name: match[2].trim() }))
+    .sort((a, b) => a.n - b.n)
+}
+
 function buildBreadcrumb(source: string, title: string, canonicalUrl: string) {
   const items = [{ '@type': 'ListItem', position: 1, name: '首页', item: SITE_URL }]
   if (canonicalUrl === `${SITE_URL}/`) return items
@@ -249,6 +316,8 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#F6F5F0' }],
     ['meta', { name: 'color-scheme', content: 'light' }],
     ['link', { rel: 'icon', href: assetUrl('brand-mark.svg'), type: 'image/svg+xml' }],
+    ['link', { rel: 'icon', href: assetUrl('favicon.ico'), sizes: 'any' }],
+    ['link', { rel: 'apple-touch-icon', href: assetUrl('apple-touch-icon.png'), sizes: '180x180' }],
     ['link', { rel: 'manifest', href: assetUrl('site.webmanifest') }],
     ['link', { rel: 'alternate', type: 'application/rss+xml', title: '企业 AI 落地实战手册更新', href: assetUrl('feed.xml') }],
     ['link', { rel: 'preconnect', href: 'https://www.googletagmanager.com' }],
@@ -296,16 +365,48 @@ export default defineConfig({
     const faqEntry = learnFaqAnswers[source]
     const schema = isHome
       ? { '@context': 'https://schema.org', '@graph': [
-        { '@type': 'WebSite', '@id': WEBSITE_ID, name: '企业 AI 落地实战手册', url: SITE_URL, inLanguage: 'zh-Hans', description: DEFAULT_DESCRIPTION, publisher: PUBLISHER },
-        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', version: '3.0.0', inLanguage: 'zh-Hans', author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: og.image, description: DEFAULT_DESCRIPTION }
+        { '@type': 'WebSite', '@id': WEBSITE_ID, name: '企业 AI 落地实战手册', url: SITE_URL, inLanguage: 'zh-Hans', description: DEFAULT_DESCRIPTION, publisher: { '@id': PUBLISHER_ID } },
+        { '@type': 'Organization', '@id': PUBLISHER_ID, name: 'SANAGE', url: 'https://sanage.xyz/' },
+        { '@type': 'Person', '@id': AUTHOR_ID, name: 'Jace', url: AUTHOR_URL, sameAs: REPOSITORY_URL },
+        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', version: '3.0.0', inLanguage: 'zh-Hans', author: { '@id': AUTHOR_ID }, publisher: { '@id': PUBLISHER_ID }, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: og.image, description: DEFAULT_DESCRIPTION, hasPart: chapterParts() }
       ] }
       : isAbout
         ? { '@context': 'https://schema.org', '@graph': [
-          { '@type': 'ProfilePage', name: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntity: { '@type': 'Person', name: 'Jace', url: canonicalUrl, description, email: 'jacejacejia@gmail.com', knowsAbout: ['企业 AI 落地', 'AI Agent 治理', 'AI 评测', 'AI 工作流', '上下文工程'], sameAs: REPOSITORY_URL } },
+          { '@type': 'ProfilePage', name: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntity: { '@type': 'Person', '@id': AUTHOR_ID, name: 'Jace', url: canonicalUrl, description, email: 'jacejacejia@gmail.com', knowsAbout: ['企业 AI 落地', 'AI Agent 治理', 'AI 评测', 'AI 工作流', '上下文工程'], sameAs: REPOSITORY_URL } },
           { '@type': 'BreadcrumbList', itemListElement: breadcrumb }
         ] }
         : { '@context': 'https://schema.org', '@graph': [
-          { '@type': 'Article', '@id': `${canonicalUrl}#article`, headline: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }, image: og.image, ...(lastUpdated ? { dateModified: lastUpdated } : {}), author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, isPartOf: { '@id': BOOK_ID } },
+          { '@type': 'Article', '@id': `${canonicalUrl}#article`, headline: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }, image: og.image, ...(lastUpdated ? { dateModified: lastUpdated } : {}), author: { '@type': 'Person', '@id': AUTHOR_ID, name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, isPartOf: { '@id': BOOK_ID },
+            ...(source === GLOSSARY_SOURCE ? {
+              about: { '@id': `${canonicalUrl}#glossary` }
+            } : {}) },
+          ...(source === GLOSSARY_SOURCE ? [{
+            '@type': 'DefinedTermSet',
+            '@id': `${canonicalUrl}#glossary`,
+            name: '企业 AI 落地与治理术语表',
+            description,
+            inLanguage: 'zh-Hans',
+            url: canonicalUrl,
+            hasDefinedTerm: glossaryTerms().map((term) => ({
+              '@type': 'DefinedTerm',
+              name: term.name,
+              description: term.description,
+              inDefinedTermSet: { '@id': `${canonicalUrl}#glossary` },
+              url: `${canonicalUrl}#${slugifyHeading(term.name)}`
+            }))
+          }] : []),
+          ...(source === APPENDIX_A_SOURCE || source === 'templates.md' ? [{
+            '@type': 'ItemList',
+            '@id': `${SITE_URL}${APPENDIX_A_ROUTE}#templates`,
+            name: '附录 A：55 节可直接复用的清单与模板索引',
+            numberOfItems: templateIndex().length,
+            itemListElement: templateIndex().map((tpl) => ({
+              '@type': 'ListItem',
+              position: tpl.n,
+              name: tpl.name,
+              url: `${SITE_URL}${APPENDIX_A_ROUTE}#tpl-${tpl.n}`
+            }))
+          }] : []),
           ...(faqEntry ? [{
             '@type': 'FAQPage',
             mainEntity: [{ '@type': 'Question', name: faqEntry.q, acceptedAnswer: { '@type': 'Answer', text: faqEntry.a } }]
