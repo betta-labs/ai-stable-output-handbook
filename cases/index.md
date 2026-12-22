@@ -1,13 +1,24 @@
 ---
 title: 企业 AI 落地案例库
-description: 按行业、场景和厂商分类的企业 AI 落地公开案例库，每个案例标注来源、可确认事实、控制启示与不可外推边界。
+description: 按公开案例、教学情景、受控运行证据与动态事实卡四类材料组织的企业 AI 案例库，每条标注来源、可确认事实、控制启示与不可外推边界。
+pageClass: cases-page
 outline: false
+aside: false
 editLink: false
 ---
 
-# 企业 AI 落地案例库
+<header class="asset-hero">
+  <p class="editorial-kicker">RESEARCH INDEX / CASES & EVIDENCE</p>
+  <h1>企业 AI 落地案例库</h1>
+  <p class="asset-hero__lede">收录可追溯的企业 AI 落地公开案例，用于理解控制问题为何真实存在、不同组织如何选择起点和边界。所有案例只支持其来源记载的特定事实，不构成效果承诺、采购建议或通用基准。</p>
+</header>
 
-本页收录可追溯的企业 AI 落地公开案例，用于说明控制问题为何真实存在、不同组织如何选择起点和边界。**所有案例只支持其来源所记载的特定事实，不构成对你所在组织的效果承诺、采购建议或通用基准。**
+<div class="evidence-taxonomy" aria-label="四类证据材料">
+  <div class="evidence-type"><span class="evidence-type__status">PUBLIC / SOURCED</span><strong>公开案例</strong><p>看来源记载的有限事实与不可外推事项。</p></div>
+  <div class="evidence-type"><span class="evidence-type__status">TEACHING / SYNTHETIC</span><strong>教学情景</strong><p>练习填写模板，不当作真实企业成效。</p></div>
+  <div class="evidence-type"><span class="evidence-type__status">CONTROLLED / PENDING</span><strong>受控运行证据</strong><p>只在已记录范围内引用，待验证项不得省略。</p></div>
+  <div class="evidence-type"><span class="evidence-type__status">DATED / REVIEWED</span><strong>动态事实卡</strong><p>引用时带核验日期，决策前重新确认。</p></div>
+</div>
 
 > 阅读案例前，请先了解[案例与证据的分类边界](./guide)。公开案例、教学情景和受控运行证据承担不同的证明责任，不可混用。
 
@@ -20,11 +31,13 @@ editLink: false
 
 ## 按厂商分类
 
-| 厂商 | 案例数 | 说明 | 入口 |
+| 厂商 | 核验状态 | 说明 | 入口 |
 | --- | --- | --- | --- |
-| OpenAI | — | OpenAI 官网客户故事、合作公告及公开报道 | [OpenAI 案例汇总](./openai-enterprise) |
-| Anthropic | — | Anthropic 官网客户案例、合作公告及公开报道 | [Anthropic 案例汇总](./anthropic-enterprise) |
-| 其他 / 综合 | — | 来自监管裁决、调查报道、政府公开文件的案例 | [第 16 章公开案例表](../16-第16章-完整案例集.md) |
+| OpenAI | 已核验来源；当事方自述为主 | OpenAI 官网客户故事、合作公告及公开报道 | [OpenAI 案例汇总](./openai-enterprise) |
+| Anthropic | 已核验官方工程实践；B 级动态实践来源 | 官方团队实践与工程文章，外部客户案例须另核具名一手来源 | [Anthropic 案例汇总](./anthropic-enterprise) |
+| 其他 / 综合 | 已核验来源；含监管裁决与官方文件 | 来自监管裁决、调查报道、政府公开文件的案例 | [第 16 章公开案例表](../16-第16章-完整案例集.md) |
+
+> 表中不写案例数量：数量会随核验进度变化，固定数字容易过期。以各汇总页与[附录 D 登记册](../20-附录D-资料出处与延伸阅读.md)的当前条目为准。
 
 ## 按行业分类（当前已核验收录范围）
 
@@ -47,6 +60,17 @@ editLink: false
 | 代码生成 / 辅助 | 安全审查、依赖控制、测试覆盖、人工确认 | PocketOS AI 编码 Agent 事故（第 16 章）、MIT GitHub Copilot 现场实验（附录 D） |
 | Agent / 自动化 | 最小权限、隔离、独立授权、回退演练、异地备份 | PocketOS AI 编码 Agent 事故、南方电网全栈智能体（第 16 章） |
 | 数据处理 / 分析 | 数据分类、脱敏、访问控制、Shadow AI 治理 | 三星公共工具数据边界事件（第 16 章） |
+
+## 核验状态与维护责任
+
+| 你要确认什么 | 到哪里看 | 谁负责 |
+| --- | --- | --- |
+| 案例是否有可定位的一手来源、来源等级如何 | [附录 D：来源与事实维护规范](../20-附录D-资料出处与延伸阅读.md)（`CA-*` 登记册与来源等级定义） | 案例录入者给出来源；按附录 D 复核规则核验 |
+| 案例支持什么、不能外推什么 | [案例与证据阅读指南](./guide)、[第 16 章](../16-第16章-完整案例集.md)就地证据标签 | 案例录入者标注"应学习的控制链"与"不可外推事项" |
+| 模型、API、工具或连接器信息是否仍然有效 | [模型与工具动态事实卡登记册](../facts/模型与工具动态事实卡登记册.md) | 事实卡 Owner 按核验日期复核，引用时须带日期 |
+| 本组织自己的试点观察属于哪一类 | [P2 试点证据包](../evidence/README.md) | 用例 Owner 在受控位置保存样本、审核与运行记录 |
+
+公开案例、教学情景、受控运行证据和动态事实卡承担不同证明责任，**全站只用这四类名称**；新增案例不得创造第五类，也不得把教学情景转写为真实项目结论。案例信息变化时按[案例写作模板](./template)提交可复核修订，并同步检查附录 D 登记册与相关章节引用。
 
 ## 如何新增一个案例
 

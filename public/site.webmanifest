@@ -5,7 +5,7 @@
   "lang": "zh-Hans",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#f7f4ec",
-  "theme_color": "#164e45",
+  "background_color": "#F6F5F0",
+  "theme_color": "#28594D",
   "icons": [{ "src": "/brand-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["decisions", "action_items", "uncertain_items"],
+  "additionalProperties": false,
+  "properties": {
+    "decisions": { "type": "array", "items": { "type": "string" } },
+    "action_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["owner", "action", "due_date"],
+        "properties": {
+          "owner": { "type": "string" },
+          "action": { "type": "string" },
+          "due_date": { "type": "string" }
+        }
+      }
+    },
+    "uncertain_items": { "type": "array", "items": { "type": "string" } }
+  }
+}

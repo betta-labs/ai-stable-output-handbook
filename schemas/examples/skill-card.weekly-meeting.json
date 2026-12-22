@@ -1,0 +1,37 @@
+{
+  "id": "skill-meeting-minutes-v1",
+  "name": "周会纪要与待办提取",
+  "version": "1.2.0",
+  "use_case_id": "UC-PROD-001",
+  "workflow_id": "WF-PMO-001",
+  "stage": "pilot",
+  "owners": {
+    "business": "product-lead",
+    "knowledge": "pmo-owner",
+    "skill": "workflow-owner"
+  },
+  "purpose": "从周会转写中提取决议、待办与不确定项草稿",
+  "scope": "单一会议类型的纪要与待办提取",
+  "excluded_uses": "不判断决议对错，不自动发送，不写入外部任务系统",
+  "input_contract": {
+    "allowed": "周会转写文本；已确认的会议议程",
+    "excluded": "未授权录音；客户个人数据"
+  },
+  "output_contract": {
+    "format": "json",
+    "required_fields": ["decisions", "action_items", "uncertain_items"]
+  },
+  "knowledge": {
+    "sources": "会议制度；待办模板",
+    "version": "KNW-PMO-2026Q4"
+  },
+  "context_pack": "ctx-weekly-meeting-v1",
+  "allowed_tools": [],
+  "output_schema": "schemas/meeting-minutes-output.schema.json",
+  "verification": {
+    "auto": "字段完整性与日期格式检查",
+    "human": "会议秘书逐项核对决议、待办与不确定项",
+    "reviewer": "meeting-secretary"
+  },
+  "fallback": "人工纪要模板 SOP v2"
+}

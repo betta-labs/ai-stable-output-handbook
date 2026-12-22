@@ -1,11 +1,16 @@
 /**
  * 运行手册档案馆：构建前守住内容真源，阻止失效的本地Markdown链接进入阅读站。
+ * P0 一致性断言已迁到 scripts/content-rules.mjs（纯数据规则表），本文件只负责求值。
  */
 import { access, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { p0Sources as p0SourceFiles, p0ContentRules } from './content-rules.mjs'
+import { checkTemplateMeta } from './apply-template-meta.mjs'
+import { checkSchemas } from './check-schemas.mjs'
+import { checkValidation } from './check-validation.mjs'
 
 const ROOT = process.cwd()
-const EXCLUDED_DIRECTORIES = new Set(['.git', '.github', '.handbook', '.vitepress', 'node_modules', 'public', 'scripts', '.ropeproject', '.workbuddy', '.pnpm-store'])
+const EXCLUDED_DIRECTORIES = new Set(['.git', '.github', '.handbook', '.vitepress', 'node_modules', 'public', 'scripts', 'schemas', 'validation', '.ropeproject', '.workbuddy', '.pnpm-store'])
 const EXCLUDED_FILES = new Set(['README.md', 'index.md', 'start.md', 'templates.md', 'cases.md', 'download.md', 'updates.md'])
 const markdownLink = /!?\[[^\]]*]\(([^)\s]+)(?:\s+['"][^'"]*['"])?\)/g
 
@@ -75,302 +80,346 @@ for (const file of files) {
   }
 }
 
-const p0Sources = {
-  readme: path.join(ROOT, 'README.md'),
-  strategicOpening: path.join(ROOT, '01-开篇-企业AI战略与业务对齐.md'),
-  start: path.join(ROOT, 'start.md'),
-  quickstart: path.join(ROOT, 'quickstart.md'),
-  lightweightStart: path.join(ROOT, 'lightweight-start.md'),
-  executiveSummary: path.join(ROOT, 'executive-summary.md'),
-  chapterTwo: path.join(ROOT, '02-第2章-自诊断：定位你的真实问题.md'),
-  chapterFour: path.join(ROOT, '04-第4章-从单次生成到可复现工作流.md'),
-  chapterFive: path.join(ROOT, '05-第5章-数据与知识：稳定产出的地基.md'),
-  chapterSix: path.join(ROOT, '06-第6章-场景落地：最小闭环设计.md'),
-  chapterSeven: path.join(ROOT, '07-第7章-员工工作方法：人机协作的日常实践.md'),
-  chapterEight: path.join(ROOT, '08-第8章-从1到N：多场景扩展与优先级管理.md'),
-  chapterNine: path.join(ROOT, '09-第9章-Agent与自动化：决策框架与治理要点.md'),
-  chapterEleven: path.join(ROOT, '11-第11章-价值评估与评测体系：如何算清AI的账.md'),
-  chapterTwelve: path.join(ROOT, '12-第12章-治理与组织协同.md'),
-  chapterFourteen: path.join(ROOT, '14-第14章-AI依赖与组织韧性.md'),
-  chapterFifteen: path.join(ROOT, '15-第15章-安全与合规.md'),
-  chapterSixteen: path.join(ROOT, '16-第16章-完整案例集.md'),
-  appendix: path.join(ROOT, '17-附录A-可直接复用的清单与模板.md'),
-  appendixD: path.join(ROOT, '20-附录D-资料出处与延伸阅读.md'),
-  failureCasebook: path.join(ROOT, '23-附录G-AI-Failure-Casebook.md'),
-  evidenceReadme: path.join(ROOT, 'evidence', 'README.md'),
-  templates: path.join(ROOT, 'templates.md'),
-  roiGuide: path.join(ROOT, 'learn', 'enterprise-ai', 'roi.md'),
-  decisionKernel: path.join(ROOT, '.handbook', '核心决策内核.md'),
-  chapterResponsibilityMap: path.join(ROOT, '.handbook', '章节职责卡.md'),
-  maintenanceCadence: path.join(ROOT, '.handbook', '维护节奏与质量门.md'),
+// —— P0 一致性门禁：规则表驱动（scripts/content-rules.mjs）——
+const argv = process.argv.slice(2)
+const listRules = argv.includes('--list-rules')
+const layerArg = argv.find((arg) => arg.startsWith('--layer='))?.slice('--layer='.length)
+const validLayers = new Set(['contract', 'wording', 'structure'])
+const ruleModes = new Set(['include', 'exclude', 'regex', 'line'])
+
+// 规则表自检：id 唯一、source 存在、mode 合法、正则可编译，避免迁移后出现"静默失效"的规则。
+{
+  const seen = new Set()
+  for (const rule of p0ContentRules) {
+    if (!rule.id || seen.has(rule.id)) errors.push(`规则表：规则 id 缺失或重复（${rule.id}）`)
+    seen.add(rule.id)
+    if (!validLayers.has(rule.layer)) errors.push(`规则表 ${rule.id}：layer 非法（${rule.layer}）`)
+    if (!rule.message) errors.push(`规则表 ${rule.id}：缺少 message`)
+    if (!Array.isArray(rule.checks) || !rule.checks.length) errors.push(`规则表 ${rule.id}：缺少 checks`)
+    for (const check of rule.checks ?? []) {
+      if (!(check.source in p0SourceFiles)) errors.push(`规则表 ${rule.id}：未知 source「${check.source}」`)
+      if (!ruleModes.has(check.mode)) errors.push(`规则表 ${rule.id}：未知 mode「${check.mode}」`)
+      if (!Array.isArray(check.values) || !check.values.length) errors.push(`规则表 ${rule.id}：values 为空`)
+      if (check.mode === 'line' && check.values?.length !== 2) errors.push(`规则表 ${rule.id}：line 模式必须且只能有两个 value`)
+      if (check.mode === 'regex') {
+        for (const value of check.values ?? []) {
+          try { new RegExp(value) } catch { errors.push(`规则表 ${rule.id}：正则无法编译「${value}」`) }
+        }
+      }
+    }
+  }
 }
 
-for (const [label, source] of Object.entries(p0Sources)) {
+if (layerArg && !validLayers.has(layerArg)) {
+  console.error(`未知规则层「${layerArg}」，可选：${[...validLayers].join(' / ')}`)
+  process.exit(1)
+}
+
+if (listRules) {
+  const ruleErrors = errors.filter((error) => error.startsWith('规则表'))
+  if (ruleErrors.length) {
+    console.error('规则表自检失败：')
+    for (const error of ruleErrors) console.error(`- ${error}`)
+    process.exit(1)
+  }
+  const counts = [...validLayers].map((layer) => `${layer} ${p0ContentRules.filter((rule) => rule.layer === layer).length} 条`).join(' / ')
+  console.log(`P0 规则表：共 ${p0ContentRules.length} 条（${counts}）`)
+  for (const rule of p0ContentRules) console.log(`${rule.id}\t${rule.layer}\t${[...new Set(rule.checks.map((check) => check.source))].join(',')}\t${rule.message}`)
+  process.exit(0)
+}
+
+const sourcePaths = Object.fromEntries(Object.entries(p0SourceFiles).map(([label, relative]) => [label, path.join(ROOT, relative)]))
+for (const [label, source] of Object.entries(sourcePaths)) {
   if (!(await exists(source))) errors.push(`P0 一致性资产缺失：${label} → ${path.relative(ROOT, source)}`)
 }
 
+const activeRules = layerArg ? p0ContentRules.filter((rule) => rule.layer === layerArg) : p0ContentRules
+
 if (!errors.length) {
-  const [readme, strategicOpening, start, quickstart, lightweightStart, executiveSummary, chapterTwo, chapterFour, chapterFive, chapterSix, chapterSeven, chapterEight, chapterNine, chapterEleven, chapterTwelve, chapterFourteen, chapterFifteen, chapterSixteen, appendix, appendixD, failureCasebook, evidenceReadme, templates, roiGuide, decisionKernel, chapterResponsibilityMap, maintenanceCadence] = await Promise.all([
-    readFile(p0Sources.readme, 'utf8'),
-    readFile(p0Sources.strategicOpening, 'utf8'),
-    readFile(p0Sources.start, 'utf8'),
-    readFile(p0Sources.quickstart, 'utf8'),
-    readFile(p0Sources.lightweightStart, 'utf8'),
-    readFile(p0Sources.executiveSummary, 'utf8'),
-    readFile(p0Sources.chapterTwo, 'utf8'),
-    readFile(p0Sources.chapterFour, 'utf8'),
-    readFile(p0Sources.chapterFive, 'utf8'),
-    readFile(p0Sources.chapterSix, 'utf8'),
-    readFile(p0Sources.chapterSeven, 'utf8'),
-    readFile(p0Sources.chapterEight, 'utf8'),
-    readFile(p0Sources.chapterNine, 'utf8'),
-    readFile(p0Sources.chapterEleven, 'utf8'),
-    readFile(p0Sources.chapterTwelve, 'utf8'),
-    readFile(p0Sources.chapterFourteen, 'utf8'),
-    readFile(p0Sources.chapterFifteen, 'utf8'),
-    readFile(p0Sources.chapterSixteen, 'utf8'),
-    readFile(p0Sources.appendix, 'utf8'),
-    readFile(p0Sources.appendixD, 'utf8'),
-    readFile(p0Sources.failureCasebook, 'utf8'),
-    readFile(p0Sources.evidenceReadme, 'utf8'),
-    readFile(p0Sources.templates, 'utf8'),
-    readFile(p0Sources.roiGuide, 'utf8'),
-    readFile(p0Sources.decisionKernel, 'utf8'),
-    readFile(p0Sources.chapterResponsibilityMap, 'utf8'),
-    readFile(p0Sources.maintenanceCadence, 'utf8'),
-  ])
+  const sources = Object.fromEntries(await Promise.all(Object.entries(sourcePaths).map(async ([label, source]) => [label, await readFile(source, 'utf8')])))
 
-  if (/六个带来源和不可外推边界的公开案例/.test(readme)) {
-    errors.push('README.md：不得以易漂移的固定案例数量描述第 16 章公开案例')
+  for (const rule of activeRules) {
+    const failures = []
+    for (const check of rule.checks) {
+      const text = sources[check.source]
+      if (check.mode === 'line') {
+        const row = text.split('\n').find((line) => line.includes(check.values[0]))
+        if (!row?.includes(check.values[1])) failures.push(`${check.source}：含「${check.values[0]}」的行未同时包含「${check.values[1]}」`)
+        continue
+      }
+      for (const value of check.values) {
+        switch (check.mode) {
+          case 'include':
+            if (!text.includes(value)) failures.push(`${check.source} 缺少「${value}」`)
+            break
+          case 'exclude':
+            if (text.includes(value)) failures.push(`${check.source} 出现禁用表述「${value}」`)
+            break
+          case 'regex':
+            if (!new RegExp(value).test(text)) failures.push(`${check.source} 未匹配 /${value}/`)
+            break
+        }
+      }
+    }
+    if (failures.length) errors.push(`[${rule.id}] ${rule.message}（${failures.join('；')}）`)
   }
 
-  if (!/教学情景（非企业事实）：制造企业质检场景/.test(strategicOpening)) {
-    errors.push('01-开篇-企业AI战略与业务对齐.md：制造企业示例必须显著标注为非企业事实教学情景')
-  }
-
-  if (!/\/handbook\/ai-strategy-and-alignment/.test(start)) {
-    errors.push('start.md：必须将组织级取舍读者引导至战略与业务对齐页面')
-  }
-
-  if (!/本页不重定义战略、阶段闸门或指标/.test(quickstart)) {
-    errors.push('quickstart.md：必须声明其角色行动页职责，不得重定义战略、阶段闸门或指标')
-  }
-
-  if (!chapterTwo.includes('## 先看答案：30 秒决定从哪里开始') || !chapterTwo.includes('读完本章，你应能完成三件事')) {
-    errors.push('第2章：必须在首段诊断细节前说明30秒结论与读完可完成的行动产出')
-  }
-
-  if (!chapterSix.includes('## 先看答案：首轮先留下三项产出') || !chapterSix.includes('会让试点越做越乱的五种做法')) {
-    errors.push('第6章：必须在完整步骤前提供首轮三项产出与高影响反模式')
-  }
-
-  if (!chapterSix.includes('按后果选择监督方式') || !chapterSix.includes('协作式复核') || !chapterSix.includes('逐项审核') || !chapterSix.includes('例外升级或风险相称抽检')) {
-    errors.push('第6章：必须按后果、可恢复性与运行证据区分协作复核、逐项审核和例外升级，不能将人审写成单一动作')
-  }
-
-  if (!chapterFour.includes('## 先看答案：先选最小能力单元，不要追最高层级') || !chapterFour.includes('读完本章，你应能完成三件事') || !chapterFour.includes('何时先停下而不沉淀')) {
-    errors.push('第4章：必须在层级细节前说明最小能力单元、可完成资产和不升级/不沉淀边界')
-  }
-
-  if (!chapterFive.includes('## 先看答案：先定义一包最小必要信息，不要先建设“大知识库”') || !chapterFive.includes('读完本章，你应能完成三件事') || !chapterFive.includes('何时先停在探索或转人工')) {
-    errors.push('第5章：必须在数据与知识细节前说明最小上下文包、可完成资产和不进入正式上下文的边界')
-  }
-
-  if (!chapterNine.includes('## 先看答案：先证明固定流程不足，再考虑提高自主性') || !chapterNine.includes('读完本章，你应能完成三件事') || !chapterNine.includes('何时不要提高自主性')) {
-    errors.push('第9章：必须在Agent细节前说明固定流程优先、受控编排产出和不提高自主性的边界')
-  }
-
-  if (!templates.includes('## L0：第一次只用三项已有资产') || !appendix.includes('## L0：第一次先完成三项已有资产')) {
-    errors.push('模板入口与附录A：必须保留L0三项启动路径，避免首次使用者被全量模板淹没')
-  }
-
-  if (!start.includes('试点越做越乱') || !start.includes('先停止扩大和提高自主性')) {
-    errors.push('start.md：必须为失控试点提供停止扩大、回退人工和记录失败的入口')
-  }
-
-  const chaoticTrialRow = start.split('\n').find((line) => line.includes('试点越做越乱'))
-  if (!chaoticTrialRow?.includes('/handbook/governance-and-organization')) {
-    errors.push('start.md：失控试点路径必须直达职责、决定权与上报规则，不能只提供技术性回退入口')
-  }
-
-  if (!start.includes('## 本手册的能力圈：先判断应如何使用')) {
-    errors.push('start.md：必须保留可直接开始、探索性使用与需要专业介入的能力圈边界')
-  }
-
-  if (!start.includes('## 你可能正在经历的六类企业 AI 焦虑') || !readme.includes('### 先把常见焦虑翻译成正确入口')) {
-    errors.push('入口页面：必须保留将常见企业焦虑映射到既有章节的最小分流，且不重定义方法内核')
-  }
-
-  if (!readme.includes('### 更短的入口：六类焦虑与轻量启动') || !readme.includes('[按六类焦虑分流](start.md)') || !readme.includes('[轻量启动](lightweight-start.md)')) {
-    errors.push('README.md：三入口后必须保留六类焦虑与轻量启动的短路径，且回到既有分流页面')
-  }
-
-  if (!lightweightStart.includes('# 轻量启动：先跑出一个可判断的最小闭环') || !lightweightStart.includes('## 用三类证据，而不是一个漂亮数字') || !lightweightStart.includes('没有业务 Owner、允许输入、人工审核或回退方式时，不启动')) {
-    errors.push('lightweight-start.md：轻量启动必须保留高频场景、三类证据与不跳过关键控制条件的边界')
-  }
-
-  const escalationSignals = ['对外发送', '系统写入', '多人复用', '效果主张']
-  const requiredL0Anchors = ['#asset-use-case-charter', '#asset-task-definition', '#asset-verification-checklist']
-  if (!lightweightStart.includes('### 出现这些条件时，补齐受控运行资产') || !escalationSignals.every((signal) => lightweightStart.includes(signal)) || !requiredL0Anchors.every((anchor) => lightweightStart.includes(anchor))) {
-    errors.push('lightweight-start.md：升级表必须覆盖对外、写入、多人复用、效果主张及L0三项资产的回归路径')
-  }
-
-  const fourQuestionsPattern = /谁判断[\s\S]{0,40}依据什么[\s\S]{0,40}记录什么[\s\S]{0,40}缺什么就停止/
-  if (!fourQuestionsPattern.test(chapterSix) || !fourQuestionsPattern.test(appendix)) {
-    errors.push('第6章与附录A：关键控制点必须保留“谁判断、依据什么、记录什么、缺什么就停止”的可填写规则')
-  }
-
-  if (!chapterSix.includes('探索轨不是受控运行的简化版') || !appendix.includes('选择探索轨或受控运行轨')) {
-    errors.push('第6章与附录A：必须区分可逆探索与受控运行，并说明切换条件')
-  }
-
-  const evidenceBoundary = '探索中的顺利输出、教学演练或个人体验，不是业务效果证据'
-  if (!chapterSix.includes(evidenceBoundary) || !failureCasebook.includes(evidenceBoundary) || !evidenceReadme.includes(evidenceBoundary)) {
-    errors.push('第6章、附录G与证据入口：必须保留探索/教学/个人体验不构成业务效果证据的统一边界')
-  }
-
-  if (!chapterSix.includes('23-附录G-AI-Failure-Casebook.md') || !failureCasebook.includes('06-第6章-场景落地：最小闭环设计.md')) {
-    errors.push('第6章与附录G：必须保留最小双向链接，帮助读者将失败模式带回闭环、暂停与回退设计')
-  }
-
-  if (!chapterFive.includes('探索性材料') || !chapterFive.includes('正式运行上下文') || !chapterFive.includes('权威知识')) {
-    errors.push('第5章：必须说明探索性材料不能自动升级为正式上下文或权威知识')
-  }
-
-  if (!chapterNine.includes('模型层') || !chapterNine.includes('没有统一的失效步数') || !chapterNine.includes('关键检查点')) {
-    errors.push('第9章：必须区分Agent的模型、任务环境与控制边界，并避免固定步数阈值')
-  }
-
-  if (!chapterEleven.includes('单位任务可归属总成本') || !chapterEleven.includes('失败、重试、未采用输出')) {
-    errors.push('第11章：必须以单位任务、失败重试与人工接管审视规模经济性')
-  }
-
-  if (!chapterEleven.includes('### 先用三笔账把讨论说清楚') || !roiGuide.includes('## 一、先用三笔账对齐管理层问题')) {
-    errors.push('第11章与ROI专题页：必须保留损失账、代替账、验收账与正式口径的区分')
-  }
-
-  if (!chapterEleven.includes('本期证据如何改变信心') || !chapterEleven.includes('先检查指标会奖励什么行为')) {
-    errors.push('第11章：必须说明证据如何更新判断，并防止指标和激励将团队推向错误行为')
-  }
-
-  if (!chapterEleven.includes('可否定的业务结果或新能力假设') || !appendix.includes('什么可观察信号会否定上述业务结果/新能力假设')) {
-    errors.push('第11章与附录A：必须将业务结果或新能力表述为可否定假设，而非新增收益承诺或第四本账')
-  }
-
-  if (!chapterEight.includes('加入机会成本与二阶效应，再作取舍') || !chapterEight.includes('可用的 Owner、审核与回退能力决定并行数量')) {
-    errors.push('第8章：扩展排序必须保留机会成本、二阶影响与能力约束，不能依赖固定加权分或并行数量')
-  }
-
-  if (!chapterFourteen.includes('耦合与传播方式')) {
-    errors.push('第14章：依赖设计必须说明耦合升高时的传播风险、验证与回退要求')
-  }
-
-  if (!chapterSeven.includes('员工可直接使用的暂停、拒绝与上报话术') || !chapterSeven.includes('任何人都可以暂停或转人工')) {
-    errors.push('第7章：必须提供员工可直接使用的暂停、拒绝与上报话术，并明确暂停/转人工权利')
-  }
-
-  if (!chapterSeven.includes('## 先看绿灯：你可以在哪些地方安心尝试') || !chapterSeven.includes('约 15 分钟的最小创造动作') || !chapterSeven.includes('把个人技巧变成团队可评估的候选')) {
-    errors.push('第7章：必须保留受限探索绿灯、最小创造动作和个人技巧进入团队评估的候选路径')
-  }
-
-  if (!quickstart.includes('## 四、一线员工：本周三件可以安全试的事') || !quickstart.includes('个人探索不必先填团队模板')) {
-    errors.push('quickstart.md：必须为一线员工保留低风险探索入口，并说明何时才进入团队模板路径')
-  }
-
-  if (!chapterFour.includes('待评估的技巧候选') || !appendix.includes('### 先用工作语言理解 L0')) {
-    errors.push('第4章与附录A：必须说明个人技巧如何成为团队候选，并用工作语言解释L0资产')
-  }
-
-  if (!chapterEleven.includes('评测后的反证式决策卡') || !chapterEleven.includes('即使改善仍应暂停/缩小') || !chapterEleven.includes('唯一权威版本')) {
-    errors.push('第11章：指标说明必须包含反证式继续、缩小与暂停决策')
-  }
-
-  if (!chapterTwelve.includes('角色、决定权与替补：不能只写一个 Owner 名称') || !chapterTwelve.includes('AI Champion')) {
-    errors.push('第12章：必须明确角色决定权、替补边界及 AI Champion 的非审批职责')
-  }
-
-  if (!executiveSummary.includes('业务赞助人不是只签预算，而是在阶段中清障')) {
-    errors.push('高管执行摘要：必须将业务赞助人明确为阶段性清障者，而非只签预算或风险的人')
-  }
-
-  if (!chapterTwelve.includes('让支持部门共同给出可运行条件，而不是最后才“来审批”')) {
-    errors.push('第12章：必须为支持部门保留共同设计控制的入口，避免只将其描述为末端审批')
-  }
-
-  if (!chapterTwelve.includes('先检查激励没有把正确行为推走')) {
-    errors.push('第12章：必须检查激励是否错误奖励调用量、演示或扩大，并支持报告失败和正确暂停')
-  }
-
-  if (!chapterTwelve.includes('这是职责组合，不是一组必须新设的岗位') || !chapterTwelve.includes('同步调整工作负担、收益去向与评价方式') || !chapterSeven.includes('AI 辅助不是把“省下来的时间”自动换成更高的个人产出配额')) {
-    errors.push('第7、12章：必须保留员工工作负担、评价方式和职责组合的边界，不将AI采用简化为岗位、使用量或个人加压')
-  }
-
-  if (!appendix.includes('当前不优先的备选场景/非 AI 替代方案') || !appendix.includes('耦合与传播：')) {
-    errors.push('附录A用例立项卡：必须保留机会成本、二阶影响以及耦合/单点故障的最小记录')
-  }
-
-  if (!executiveSummary.includes('一个可调整的示例节奏') || !executiveSummary.includes('高管的反证追问') || !executiveSummary.includes('第 11 章的反证式决策卡')) {
-    errors.push('executive-summary.md：90天路线必须保持为可调整示例，并把详细反证决策指向第11章唯一权威卡')
-  }
-
-  if (chapterSixteen.includes('第 5 章场景标准')) {
-    errors.push('第16章：场景选择标准已位于第6章，不得保留“第5章场景标准”的过期引用')
-  }
-
-  if (!appendix.includes('## 资产地图：按阶段与风险只取当前必需的资产') || !templates.includes('## 阶段 × 风险资产地图')) {
-    errors.push('附录A与模板入口：必须保留按阶段与风险选择最小资产的低摩擦导航')
-  }
-
-  const assetAnchors = [...new Set([...appendix.matchAll(/#(asset-[a-z0-9-]+)/g), ...templates.matchAll(/#(asset-[a-z0-9-]+)/g)].map((match) => match[1]))]
+  // 语义锚点从正文与模板页动态提取，再回到附录 A 校验目标，不适合写死在规则表里。
+  const assetAnchors = [...new Set([...sources.appendix.matchAll(/#(asset-[a-z0-9-]+)/g), ...sources.templates.matchAll(/#(asset-[a-z0-9-]+)/g)].map((match) => match[1]))]
   for (const anchor of assetAnchors) {
-    if (!appendix.includes(`<a id="${anchor}"></a>`)) errors.push(`附录A：语义锚点“#${anchor}”缺少对应目标`)
+    if (!sources.appendix.includes(`<a id="${anchor}"></a>`)) errors.push(`附录A：语义锚点“#${anchor}”缺少对应目标`)
+  }
+}
+
+// —— 出版级体例门禁：章末体例、标题层级、章题与 README 目录对齐 ——
+{
+  const readmeSource = await readFile(path.join(ROOT, 'README.md'), 'utf8')
+  const chapterFilePattern = /^\d{2}-(?:第\d+章|开篇)-.*\.md$/
+  const chapterFiles = (await readdir(ROOT)).filter((name) => chapterFilePattern.test(name)).sort()
+  // PRD 第 8 节贯穿案例演进线：以下 12 章在章首各有一个约 150 字的教学情景，权威叙事仍在第 16 章
+  const caseStudyFiles = new Set([
+    '01-第1章-企业AI为什么难以稳定产出.md',
+    '03-第3章-认知校准：AI的真实能力边界.md',
+    '04-第4章-从单次生成到可复现工作流.md',
+    '05-第5章-数据与知识：稳定产出的地基.md',
+    '06-第6章-场景落地：最小闭环设计.md',
+    '08-第8章-从1到N：多场景扩展与优先级管理.md',
+    '09-第9章-Agent与自动化：决策框架与治理要点.md',
+    '11-第11章-价值评估与评测体系：如何算清AI的账.md',
+    '12-第12章-治理与组织协同.md',
+    '13-第13章-人机协同与组织生产方式.md',
+    '14-第14章-AI依赖与组织韧性.md',
+    '15-第15章-安全与合规.md',
+  ])
+  const headingByFile = new Map()
+  for (const name of chapterFiles) {
+    const source = await readFile(path.join(ROOT, name), 'utf8')
+    const headings = []
+    let inFence = false
+    source.split('\n').forEach((line, index) => {
+      if (line.trimStart().startsWith('```')) { inFence = !inFence; return }
+      if (inFence) return
+      const match = /^(#{1,4})\s+(.+?)\s*$/.exec(line)
+      if (match) headings.push({ level: match[1].length, text: match[2].trim(), line: index + 1 })
+    })
+    for (let i = 1; i < headings.length; i++) {
+      if (headings[i].level - headings[i - 1].level > 1) {
+        errors.push(`${name} 第${headings[i].line}行：标题层级从 H${headings[i - 1].level} 直接跳到 H${headings[i].level}，会破坏目录层级`)
+      }
+    }
+    const levelTwo = headings.filter((heading) => heading.level === 2).map((heading) => heading.text)
+    const checklistIndex = levelTwo.indexOf('本章行动清单')
+    const summaryIndex = levelTwo.indexOf('本章小结')
+    if (checklistIndex === -1 || summaryIndex === -1 || checklistIndex > summaryIndex) {
+      errors.push(`${name}：章末必须按顺序包含“## 本章行动清单”与“## 本章小结”`)
+    } else {
+      const trailing = levelTwo.slice(summaryIndex + 1).filter((text) => text !== '参考资料')
+      if (trailing.length) errors.push(`${name}：本章小结之后只允许出现“参考资料”，当前还有：${trailing.join('、')}`)
+    }
+    // PRD v3.0 章首体例：先看答案 → 三件事 → 本章资产入口，且都在正文首节之前
+    const sourceLines = source.split('\n')
+    const answerHeading = headings.find((heading) => heading.level === 2 && /^先看答案|^先看绿灯/.test(heading.text))
+    const bodyAfterAnswer = headings.find((heading) => heading.level === 2 && answerHeading && heading.line > answerHeading.line)?.line ?? Infinity
+    const threeLine = sourceLines.findIndex((line) => line.includes('读完本章，你应能完成三件事')) + 1
+    const assetLine = sourceLines.findIndex((line) => line.startsWith('**本章资产入口：**')) + 1
+    if (!answerHeading) errors.push(`${name}：章首必须有“## 先看答案”（或“先看绿灯”）块`)
+    if (!name.includes('开篇')) {
+      const signpostLine = sourceLines.findIndex((line) => line.startsWith('> **本章路标**：')) + 1
+      const practiceLine = sourceLines.findIndex((line) => line.startsWith('> **十分钟练习**：')) + 1
+      if (signpostLine === 0) errors.push(`${name}：章首必须有“> **本章路标**：”块（说明要避免的误判、本章产出与暂停边界）`)
+      else if (practiceLine !== signpostLine + 2) errors.push(`${name}：“本章路标”后必须紧跟一行“> **十分钟练习**：”`)
+      else if (answerHeading && signpostLine > answerHeading.line) errors.push(`${name}：“本章路标”应位于“先看答案”之前`)
+    }
+    if (threeLine === 0) errors.push(`${name}：章首必须说明“读完本章，你应能完成三件事”`)
+    if (assetLine === 0) errors.push(`${name}：章首必须给出“**本章资产入口：**”`)
+    if (answerHeading && threeLine && assetLine) {
+      const inOrder = answerHeading.line < threeLine && threeLine < assetLine && assetLine < bodyAfterAnswer
+      if (!inOrder) errors.push(`${name}：章首体例顺序应为 先看答案 → 三件事 → 本章资产入口 → 正文首节`)
+    }
+    // PRD v3.0 阶段 2：每个正文单元都要给读者问题，并给出三条可勾选的本章验收
+    const answerLine = sourceLines.findIndex((line) => line.startsWith('**本章回答：**')) + 1
+    const acceptanceHeading = headings.find((heading) => heading.level === 2 && heading.text.includes('本章验收：做到这三条'))
+    if (answerLine === 0) errors.push(`${name}：先看答案后必须给出“**本章回答：**”，先写读者问题再写结论`)
+    else if (answerHeading && !(answerHeading.line < answerLine && answerLine < threeLine)) {
+      errors.push(`${name}：“**本章回答：**”应位于先看答案标题之后、“读完本章，你应能完成三件事”之前`)
+    }
+    if (!acceptanceHeading) {
+      errors.push(`${name}：本章行动清单之前必须有“## 本章验收：做到这三条，才算读完”`)
+    } else if (acceptanceHeading.line > headings.find((heading) => heading.level === 2 && heading.text === '本章行动清单').line) {
+      errors.push(`${name}：本章验收应位于“## 本章行动清单”之前`)
+    } else {
+      const nextHeading = headings.find((heading) => heading.level === 2 && heading.line > acceptanceHeading.line)
+      const block = sourceLines.slice(acceptanceHeading.line, (nextHeading?.line ?? sourceLines.length + 1) - 1).join('\n')
+      const boxes = (block.match(/^- \[ \]/gm) ?? []).length
+      if (boxes !== 3) errors.push(`${name}：本章验收应恰含三条可勾选标准（- [ ]），当前 ${boxes} 条`)
+    }
+    if (caseStudyFiles.has(name)) {
+      const caseLine = sourceLines.findIndex((line) => line.startsWith('> **贯穿案例 · 教学情景（非企业事实）**')) + 1
+      if (caseLine === 0) {
+        errors.push(`${name}：章首必须有标注为“教学情景（非企业事实）”的贯穿案例块`)
+      } else {
+        if (!sourceLines[caseLine - 1].includes('UC-PROD-001')) errors.push(`${name}：贯穿案例必须写明用例编号 UC-PROD-001`)
+        if (assetLine && !(assetLine < caseLine && caseLine < bodyAfterAnswer)) {
+          errors.push(`${name}：贯穿案例应位于“**本章资产入口：**”之后、正文首节之前`)
+        }
+      }
+    }
+    // PRD 第 9 节：每个正文单元都要有“典型错误或反例”要素，形式为错误/误区小节或行内“常见错误：”标记
+    const errorHeading = headings.some((heading) => /(误区|误读|误诊|空转|反例|常见错误|常见失败点|失败的情景)/.test(heading.text))
+    const errorInline = sourceLines.some((line) => /常见错误[：:]|常见误区/.test(line))
+    if (!errorHeading && !errorInline) {
+      errors.push(`${name}：缺少“典型错误或反例”要素（错误/误区小节标题，或行内“常见错误：/常见误区”标记）`)
+    }
+    headingByFile.set(name, headings.find((heading) => heading.level === 1)?.text ?? '')
   }
 
-  for (const heading of ['## 一、唯一的核心问题', '## 二、唯一的决策链', '## 三、核心术语与边界', '## 四、阶段闸门与证据', '## 五、入口页面的职责边界', '## 六、变更与复核规则']) {
-    if (!decisionKernel.includes(heading)) errors.push(`.handbook/核心决策内核.md：缺少必需章节“${heading}”`)
+  const directoryStart = readmeSource.indexOf('## 目录')
+  const directoryEnd = readmeSource.indexOf('\n## ', directoryStart + 1)
+  const directory = readmeSource.slice(directoryStart, directoryEnd === -1 ? undefined : directoryEnd)
+  for (const match of directory.matchAll(/\[([^\]]+)\]\(([^)]+\.md)\)/g)) {
+    const label = match[1].trim()
+    if (!/^(第 \d+ 章|附录 [A-G])/.test(label)) continue
+    const target = decodeURIComponent(match[2].split('#')[0])
+    const heading = headingByFile.get(target)
+    if (heading === undefined) continue
+    if (label !== heading) errors.push(`README.md：目录条目“${label}”与 ${target} 的 H1“${heading}”不一致`)
+  }
+}
+
+// —— PRD v3.0 外围页面职责门禁：六类入口、资产口径、专题权威引用、案例维护 ——
+{
+  const peripheralFiles = {
+    home: 'index.md',
+    start: 'start.md',
+    templates: 'templates.md',
+    agentGuide: 'learn/ai-agent/index.md',
+    reliabilityGuide: 'learn/ai-reliability/index.md',
+    enterpriseGuide: 'learn/enterprise-ai/index.md',
+    casesIndex: 'cases/index.md',
+    casesGuide: 'cases/guide.md',
+  }
+  const peripheral = {}
+  for (const [key, file] of Object.entries(peripheralFiles)) {
+    peripheral[key] = await readFile(path.join(ROOT, file), 'utf8')
   }
 
-  if (!decisionKernel.includes('探索轨') || !maintenanceCadence.includes('探索与受控运行')) {
-    errors.push('内部维护资产：必须保留探索轨与受控运行轨的风险相称切换规则')
+  // 1) 首页六类内容职责与默认导航入口
+  const sixZones = ['主手册', '阅读导航', '专题指南', '执行资产', '案例与证据', '版本与维护']
+  // 职责表允许 Markdown 表格或带 data-label 的 HTML 表格（窄屏卡片化），两种写法都要求六个区域齐全。
+  const missingZones = sixZones.filter((zone) => !peripheral.home.includes(`| ${zone} |`) && !peripheral.home.includes(`<strong>${zone}</strong>`))
+  if (missingZones.length || !peripheral.home.includes('默认入口：从问题开始')) {
+    errors.push(`index.md：必须给出六类内容职责表并标明默认入口；缺失：${missingZones.join('、') || '默认入口标记'}`)
+  }
+  if (!peripheral.start.includes('本页是全站默认导航入口')) {
+    errors.push('start.md：必须声明其为全站默认导航入口，且只做分流、不重定义方法')
   }
 
-  for (const chapter of ['开篇：战略与业务对齐', '第 2 章：自诊断', '第 6 章：最小闭环', '第 9 章：Agent 与自动化', '第 11 章：价值与评测', '第 15 章：安全与合规', '第 16 章：案例集']) {
-    if (!chapterResponsibilityMap.includes(chapter)) errors.push(`.handbook/章节职责卡.md：缺少关键章节职责“${chapter}”`)
+  // 2) 模板总览三层资产口径
+  for (const [label, marker] of [['三层资产口径总表', '## 三层资产口径'], ['受控测试启动包', '## 受控测试启动包'], ['全生命周期资产库', '（全生命周期资产库）']]) {
+    if (!peripheral.templates.includes(marker)) errors.push(`templates.md：缺少${label}，L0／启动包／全生命周期口径不得退化为单一模板清单`)
   }
 
-  if (!appendix.includes('## 55. 第二使用者复现与接棒验证记录模板')) {
-    errors.push('17-附录A-可直接复用的清单与模板.md：缺少第二使用者复现与接棒验证记录模板')
+  // 3) 专题页必须回链权威章节，且声明只重组结论
+  const guideRefs = [
+    ['agentGuide', 'AI Agent 专题', ['../../09-第9章', '../../13-第13章', '../../14-第14章', '../../15-第15章']],
+    ['reliabilityGuide', '稳定产出专题', ['../../01-第1章', '../../04-第4章', '../../05-第5章', '../../11-第11章', '../../14-第14章']],
+  ]
+  for (const [key, label, refs] of guideRefs) {
+    const missing = refs.filter((ref) => !peripheral[key].includes(ref))
+    if (missing.length) errors.push(`${label}：权威章节索引缺少回链 ${missing.join('、')}`)
+    if (!peripheral[key].includes('不定义概念')) errors.push(`${label}：必须声明专题只重组结论、不定义概念`)
+  }
+  if (!peripheral.enterpriseGuide.includes('本专题在全书中的位置') || !peripheral.enterpriseGuide.includes('全书导读')) {
+    errors.push('企业 AI 专题：必须保持全书导读定位并给出权威位置对照')
   }
 
-  const anonymousResearchCaseMarker = '外部案例观察（匿名报告样本）'
-  for (const [label, content] of [['第5章', chapterFive], ['第6章', chapterSix], ['第12章', chapterTwelve], ['第15章', chapterFifteen]]) {
-    if (!content.includes(anonymousResearchCaseMarker) || !content.includes('不可外推') || !content.includes('EnterpriseAIPlaybook_PereiraGraylinBrynjolfsson.pdf')) {
-      errors.push(`${label}：匿名报告观察案例必须保留来源、匿名报告标识和不可外推边界`)
+  // 4) 案例库核验状态与证据分类统一口径
+  if (!peripheral.casesIndex.includes('## 核验状态与维护责任') || !peripheral.casesIndex.includes('全站只用这四类名称')) {
+    errors.push('cases/index.md：必须给出核验状态、维护责任与四类材料的统一口径')
+  }
+  if (!peripheral.casesGuide.includes('统一口径')) {
+    errors.push('cases/guide.md：必须声明全站统一的证据分类与外推边界口径')
+  }
+}
+
+// —— 概念一致性门禁：冻结表、附录 F 词条、四组边界与章节分工 ——
+{
+  const conceptTablePath = path.join(ROOT, '.handbook', '概念权威定义表-冻结版-2026-12-22.md')
+  if (!(await exists(conceptTablePath))) {
+    errors.push('缺少 v3.0 概念权威定义表冻结版，正文与附录 F 的术语裁决将失去依据')
+  } else {
+    const table = await readFile(conceptTablePath, 'utf8')
+    for (const section of ['四组重点边界', '权威定义位置表', '六条待解决问题的裁决', 'C1–C5', '统一使用规则']) {
+      if (!table.includes(section)) errors.push(`概念权威定义表冻结版：缺少「${section}」`)
+    }
+    if (!table.includes('执行方式与约束文档不是同一个概念') || !table.includes('记忆不等于知识') || !table.includes('四种不同的责任')) {
+      errors.push('概念权威定义表冻结版：四组重点边界的关键裁决不得删减')
     }
   }
 
-  if (!appendixD.includes('### 4. 匿名报告观察案例的使用边界') || !appendixD.includes('`RA-001`') || !appendixD.includes('成功案例选择与受访者自报限制')) {
-    errors.push('附录D：必须登记匿名报告观察案例的来源等级、可引用范围与成功样本边界')
+  const glossary = await readFile(path.join(ROOT, '22-附录F-术语表.md'), 'utf8')
+  const requiredTerms = [
+    '### 六类运行信息', '### 运行状态（Runtime State）', '### 工具结果（Tool Result）',
+    '### 持久记忆（Memory）', '### 评测（Evaluation）', '### 审批（Approval）',
+    '### 验收（Acceptance）', '### Owner（通用）', '### 恢复（Recovery）',
+    '## 六、AI 任务执行的概念关系',
+  ]
+  const missingTerms = requiredTerms.filter((term) => !glossary.includes(term))
+  if (missingTerms.length) errors.push(`附录 F：缺少概念词条或关系图 ${missingTerms.join('、')}`)
+  if (!glossary.includes('责任分配工具，不是责任本身') || !glossary.includes('检查表资产')) {
+    errors.push('附录 F：RACI 与验证清单的校准句不得回退')
+  }
+  if (!glossary.includes('不是严格的技术架构图')) {
+    errors.push('附录 F：概念关系图必须注明它表达依赖关系、不是技术架构图')
   }
 
-  for (const heading of ['## 二、月度轻量复核（30–60 分钟）', '## 三、季度深度复核（半天）', '## 四、发布质量门', '## 五、变更记录模板']) {
-    if (!maintenanceCadence.includes(heading)) errors.push(`.handbook/维护节奏与质量门.md：缺少必需章节“${heading}”`)
+  const bodyChecks = [
+    ['04-第4章-从单次生成到可复现工作流.md', '执行方式与约束文档不是同一个概念'],
+    ['05-第5章-数据与知识：稳定产出的地基.md', '不再把这六类统称为'],
+    ['06-第6章-场景落地：最小闭环设计.md', '四动作不互替'],
+    ['09-第9章-Agent与自动化：决策框架与治理要点.md', '本章只解释 Agent 在执行过程中如何使用记忆'],
+    ['11-第11章-价值评估与评测体系：如何算清AI的账.md', '本章是评测方法、指标、ROI 与阶段决策的权威位置'],
+    ['12-第12章-治理与组织协同.md', '本节不建立评测方法'],
+    ['12-第12章-治理与组织协同.md', '维护责任、执行责任、审批权和风险接受权是四种不同的责任'],
+    ['13-第13章-人机协同与组织生产方式.md', '责任分离（见第 12 章）'],
+    ['14-第14章-AI依赖与组织韧性.md', '三个动作的区别与顺序'],
+    ['15-第15章-安全与合规.md', '方法论权威位置'],
+  ]
+  for (const [file, marker] of bodyChecks) {
+    const source = await readFile(path.join(ROOT, file), 'utf8')
+    if (!source.includes(marker)) errors.push(`${file}：缺少概念边界或章节分工声明「${marker}」`)
+  }
+  // 附录 A 55 节模板元数据与 templates.md 主索引必须与 scripts/template-meta.mjs 保持同步
+  errors.push(...(await checkTemplateMeta(ROOT)))
+
+  // 机器可读契约：schemas/ 的样例必须通过 schema，附录 A 内嵌样例与映射表必须同源
+  errors.push(...(await checkSchemas(ROOT)).errors)
+
+  // 读者验证包：T1–T5 任务卡、场景、观察表与判定表必须齐全
+  errors.push(...(await checkValidation(ROOT)).errors)
+
+  // 启动包口径：全站统一为「受控测试启动包」（L0 三项 + 按任务补四项），不允许旧名或「必用」措辞回潮
+  const namingFiles = ['17-附录A-可直接复用的清单与模板.md', 'templates.md', 'quickstart.md', 'README.md', 'executive-summary.md', 'lightweight-start.md', 'start.md']
+  for (const file of namingFiles) {
+    const source = await readFile(path.join(ROOT, file), 'utf8')
+    for (const term of ['启动套件', '必用模板', '7 个必用']) {
+      if (source.includes(term)) errors.push(`${file}：启动包口径已统一为「受控测试启动包」，不得残留「${term}」`)
+    }
+  }
+  const templatesPage = await readFile(path.join(ROOT, 'templates.md'), 'utf8')
+  if (!templatesPage.includes('受控测试启动包：L0 之后按任务补四项') || !templatesPage.includes('L0 三项 + 按任务补四项')) {
+    errors.push('templates.md：受控测试启动包的口径（L0 三项 + 按任务补四项）不得删改')
   }
 
-  if (!maintenanceCadence.includes('关键行动还应能回答“谁判断、依据什么、记录什么、缺什么就停止”')) {
-    errors.push('.handbook/维护节奏与质量门.md：必须维护关键行动的四问规则')
+  // PRD 第 8 节：8 类专项案例必须有阅读地图，三个补缺案例（客服知识冲突、工具重复写入、权限与上下文越界）必须在附录 G 成篇
+  const casebook = await readFile(path.join(ROOT, '23-附录G-AI-Failure-Casebook.md'), 'utf8')
+  const specialCases = ['客服知识冲突', '合同审查', '异常工单调查 Agent', '模型不可用', '工具重复写入', '数据污染', '权限和上下文越界', '暂停、回退和退役']
+  const missingSpecial = specialCases.filter((label) => !casebook.includes(`| ${label} |`))
+  if (!casebook.includes('## 专项案例地图（8 类清单与本书位置）') || missingSpecial.length) {
+    errors.push(`附录 G：缺少 8 类专项案例的阅读地图或清单行；缺失：${missingSpecial.join('、') || '章节标题'}`)
   }
-
-  if (!chapterFifteen.includes('生成式人工智能服务管理暂行办法') || !chapterFifteen.includes('人工智能生成合成内容标识办法') || !chapterFifteen.includes('OWASP Top 10 for Agentic Applications')) {
-    errors.push('第15章：必须保留中国生成式AI专项合规、内容标识义务及OWASP Agentic安全标准参照')
-  }
-
-  if (!chapterTwo.includes('流程与数据底座')) {
-    errors.push('第2章：阻塞条件表必须包含“流程与数据底座”前置检查')
-  }
-
-  if (!chapterResponsibilityMap.includes('可直接使用的暂停/拒绝/上报话术') || !chapterResponsibilityMap.includes('反证式指标解释')) {
-    errors.push('.handbook/章节职责卡.md：必须反映员工升级语言和评测反证职责')
+  for (const heading of ['## 案例六：客服知识冲突', '## 案例七：工具重复写入与幂等失效', '## 案例八：权限与上下文越界']) {
+    if (!casebook.includes(heading)) errors.push(`附录 G：缺少补缺案例「${heading.replace(/^## /, '')}」`)
   }
 }
 
@@ -380,4 +429,4 @@ if (errors.length) {
   process.exit(1)
 }
 
-console.log(`内容校验通过：检查了 ${files.length} 个Markdown文件的本地链接及 P0 一致性规则。`)
+console.log(`内容校验通过：检查了 ${files.length} 个Markdown文件的本地链接及 ${activeRules.length} 条 P0 一致性规则（规则表驱动）。`)

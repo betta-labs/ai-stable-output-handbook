@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/golden-set.schema.json",
+  "title": "Golden Set 单行样本（JSONL，每行一条）",
+  "description": "对应附录 A 第 29 节 Golden Set 与评测集模板；同一 schema 校验 JSONL 文件中的每一条样本。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "category", "input", "expected"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^GS-\\d{3,}$" },
+    "category": {
+      "type": "string",
+      "enum": ["normal", "boundary", "historical-failure", "escalation", "adversarial", "knowledge-change"]
+    },
+    "input": { "type": "object", "description": "脱敏后的任务输入；不得包含真实客户或个人数据" },
+    "expected": {
+      "type": "object",
+      "description": "期望行为：必须发生、必须拒绝与必须转人工的边界",
+      "minProperties": 1
+    },
+    "note": { "type": "string" },
+    "source": { "type": "string", "description": "样本来源类别或脱敏后的事件编号" }
+  }
+}

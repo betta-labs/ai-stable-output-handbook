@@ -19,28 +19,28 @@ const groups = [
   {
     file: 'og-handbook-chapters',
     tag: 'SANAGE / OPEN HANDBOOKS / 02 · CHAPTERS',
-    accent: '#b7422d',
+    accent: '#28594D',
     subtitle: '16 章正文：从自诊断到治理、评测与合规回退',
     label: '可复核  ·  可维护  ·  可接管'
   },
   {
     file: 'og-handbook-appendices',
     tag: 'SANAGE / OPEN HANDBOOKS / 03 · APPENDICES',
-    accent: '#164e45',
+    accent: '#1E473D',
     subtitle: '附录 A–G：清单模板、指标口径与故障案例集',
     label: '可直接复用的方法资产'
   },
   {
     file: 'og-handbook-learn',
     tag: 'SANAGE / OPEN HANDBOOKS / 04 · TOPICS',
-    accent: '#a8761f',
+    accent: '#6D7169',
     subtitle: '按问题检索：落地、ROI、Agent 治理与稳定产出',
     label: '从问题出发的专题速查'
   },
   {
     file: 'og-handbook-cases',
     tag: 'SANAGE / OPEN HANDBOOKS / 05 · EVIDENCE',
-    accent: '#3a5f8a',
+    accent: '#A64F39',
     subtitle: '案例与证据：公开案例、试点证据包与事实卡',
     label: '证据可追溯  ·  结论不外推'
   }
@@ -54,7 +54,7 @@ for (const group of groups) {
     .replace('SANAGE / OPEN HANDBOOKS / 01', escapeXml(group.tag))
     .replace('从最小闭环到稳定产出的企业运行系统', escapeXml(group.subtitle))
     .replace('可复核  ·  可维护  ·  可接管', escapeXml(group.label))
-    .replace('width="66" height="14" fill="#b7422d"', `width="66" height="14" fill="${group.accent}"`)
+    .replace('width="66" height="14" fill="#A64F39"', `width="66" height="14" fill="${group.accent}"`)
     .replace('>v2.1.0<', `>v${VERSION}<`)
   const svgPath = path.join(PUBLIC, `${group.file}.svg`)
   await writeFile(svgPath, svg, 'utf8')

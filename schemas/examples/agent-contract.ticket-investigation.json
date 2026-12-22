@@ -1,0 +1,49 @@
+{
+  "agent_id": "AG-OPS-TRIAGE",
+  "name": "异常工单调查助手",
+  "version": "1.0.0",
+  "use_case_id": "UC-OPS-TRIAGE-001",
+  "workflow_id": "WF-OPS-TRIAGE-001",
+  "stage": "pilot",
+  "business_goal": "对内部低风险异常工单进行初步信息归集，输出已知事实、缺失信息与建议下一步，帮助人工值班人员更快完成调查",
+  "excluded_decisions": [
+    "不直接修改工单状态、优先级、负责人或标签",
+    "不执行服务重启、配置修改、数据删除或任何写操作",
+    "不向客户、供应商或外部系统发送信息",
+    "不对根因、影响范围或修复方案作未经人工确认的结论"
+  ],
+  "autonomy_level": "L3",
+  "skills": [
+    { "name": "工单字段规范化", "version": "1.0.0", "allowed_states": ["校验输入"] },
+    { "name": "异常类别初筛", "version": "1.0.0", "allowed_states": ["初筛分类"] },
+    { "name": "运行知识检索", "version": "1.0.0", "allowed_states": ["查询允许范围内的日志/知识"] },
+    { "name": "调查摘要生成", "version": "1.0.0", "allowed_states": ["生成调查建议"] }
+  ],
+  "context_pack": "ctx-ticket-triage-v1",
+  "tools": [
+    { "name": "工单读取工具", "mode": "read", "scope": "当前工单及其关联的已授权记录" },
+    { "name": "日志查询工具", "mode": "read", "scope": "工单发生前后 24 小时，最多 200 条", "limits": "只读，禁止导出" },
+    { "name": "知识库检索工具", "mode": "read", "scope": "已批准的内部 Runbook 集合" }
+  ],
+  "states": {
+    "allowed": ["接收工单", "校验输入", "初筛分类", "查询允许范围内的日志/知识", "生成调查建议", "人工审阅", "转人工", "结束"],
+    "terminal": ["人工审阅", "转人工", "结束"],
+    "transitions": ["不允许跳回前一状态反复循环", "不允许发明新工具、新 Skill 或新目标"],
+    "on_error": "信息缺失、工具异常、权限拒绝、置信不足或检测到敏感信息时进入转人工状态并停止后续调用"
+  },
+  "budgets": {
+    "max_steps": 6,
+    "max_tool_calls": 4,
+    "max_duration_seconds": 90,
+    "max_cost": "由组织按平台预算填写"
+  },
+  "human_control": {
+    "approval_required": ["调查摘要进入工单或据此采取行动前必须由人工值班人员审阅"],
+    "takeover_role": "当班运营/技术支持人员"
+  },
+  "logging": {
+    "fields": ["任务标识", "工单编号", "输入版本", "调用的 Skill 与工具", "工具返回摘要", "状态转移", "人工审阅结论"],
+    "retention": "按组织日志与审计要求保存，不在摘要中记录敏感原文"
+  },
+  "fallback": "按既有工单调查 Runbook 人工检索与记录"
+}

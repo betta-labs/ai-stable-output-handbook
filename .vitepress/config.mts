@@ -233,6 +233,8 @@ export default defineConfig({
     '.workbuddy/**',
     '.pnpm-store/**',
     'book/**',
+    'schemas/**',
+    'validation/**',
     'node_modules/**',
   ],
   rewrites: pageRoutes,
@@ -244,7 +246,7 @@ export default defineConfig({
   head: [
     ['meta', { name: 'author', content: 'Jace' }],
     ['meta', { name: 'application-name', content: '企业 AI 落地实战手册' }],
-    ['meta', { name: 'theme-color', content: '#164E45' }],
+    ['meta', { name: 'theme-color', content: '#F6F5F0' }],
     ['meta', { name: 'color-scheme', content: 'light' }],
     ['link', { rel: 'icon', href: assetUrl('brand-mark.svg'), type: 'image/svg+xml' }],
     ['link', { rel: 'manifest', href: assetUrl('site.webmanifest') }],
@@ -373,9 +375,18 @@ export default defineConfig({
     logo: { src: '/brand-mark.svg', alt: '企业 AI 落地实战手册 品牌标识' },
     siteTitle: '企业 AI 落地实战手册',
     nav: [
-      { text: '快速开始', link: '/quickstart' }, { text: '从问题开始', link: '/start' }, { text: '专题', link: '/learn/enterprise-ai', activeMatch: '^/learn/' }, { text: '手册', link: '/handbook/preface', activeMatch: '^/handbook/' },
-      { text: '模板', link: '/templates', activeMatch: '^/appendices/|^/templates' }, { text: '案例与证据', link: '/cases/', activeMatch: '^/cases/|^/evidence/|^/facts/' },
-      { text: '更新', link: '/updates' }, { text: '下载 PDF', link: '/download' }
+      { text: '从问题开始', link: '/start' },
+      { text: '手册', link: '/handbook/preface', activeMatch: '^/handbook/' },
+      { text: '模板', link: '/templates', activeMatch: '^/appendices/|^/templates' },
+      { text: '案例', link: '/cases/', activeMatch: '^/cases/|^/evidence/|^/facts/' },
+      { text: '专题', link: '/learn/enterprise-ai', activeMatch: '^/learn/' },
+      { text: '更多', items: [
+        { text: '角色化快速开始', link: '/quickstart' },
+        { text: '轻量启动', link: '/lightweight-start' },
+        { text: '高管执行摘要', link: '/executive-summary' },
+        { text: '版本更新', link: '/updates' },
+        { text: '下载 PDF', link: '/download' }
+      ] }
     ],
     sidebar,
     outline: { level: [2, 3], label: '本页索引' },

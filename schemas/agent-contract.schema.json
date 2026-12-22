@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/agent-contract.schema.json",
+  "title": "Agent 运行合约机器可读记录",
+  "description": "对应附录 A 第 12 节 Agent 运行合约模板；只约束结构与最小必填项，不表示自主等级或权限获得批准。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent_id",
+    "name",
+    "version",
+    "use_case_id",
+    "stage",
+    "business_goal",
+    "excluded_decisions",
+    "autonomy_level",
+    "skills",
+    "context_pack",
+    "tools",
+    "states",
+    "budgets",
+    "human_control",
+    "logging",
+    "fallback"
+  ],
+  "properties": {
+    "agent_id": { "type": "string", "pattern": "^AG-[A-Z0-9]+(-[A-Z0-9]+)+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "use_case_id": { "type": "string", "pattern": "^UC-[A-Z0-9]+(-[A-Z0-9]+)+$" },
+    "workflow_id": { "type": "string", "pattern": "^WF-[A-Z0-9]+(-[A-Z0-9]+)+$" },
+    "stage": {
+      "type": "string",
+      "enum": ["candidate", "pilot", "limited-production", "controlled-production", "scale", "retired"]
+    },
+    "business_goal": { "type": "string", "minLength": 1 },
+    "excluded_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "不承担的决策与禁止事项"
+    },
+    "autonomy_level": { "type": "string", "pattern": "^L[1-5]$", "description": "自主等级 L1–L5" },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version"],
+        "properties": {
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "allowed_states": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "context_pack": { "type": "string", "minLength": 1 },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "mode", "scope"],
+        "properties": {
+          "name": { "type": "string" },
+          "mode": { "type": "string", "enum": ["read", "write", "notify", "execute"] },
+          "scope": { "type": "string" },
+          "limits": { "type": "string" }
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "terminal", "on_error"],
+      "properties": {
+        "allowed": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "terminal": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "transitions": { "type": "array", "items": { "type": "string" } },
+        "on_error": { "type": "string", "description": "信息缺失、工具异常或权限拒绝时的状态" }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_steps", "max_tool_calls", "max_duration_seconds", "max_cost"],
+      "properties": {
+        "max_steps": { "type": "integer", "minimum": 1 },
+        "max_tool_calls": { "type": "integer", "minimum": 0 },
+        "max_duration_seconds": { "type": "integer", "minimum": 1 },
+        "max_cost": { "type": "string" }
+      }
+    },
+    "human_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval_required", "takeover_role"],
+      "properties": {
+        "approval_required": { "type": "array", "items": { "type": "string" } },
+        "takeover_role": { "type": "string" }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "retention"],
+      "properties": {
+        "fields": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "retention": { "type": "string" }
+      }
+    },
+    "fallback": { "type": "string", "minLength": 1 }
+  }
+}

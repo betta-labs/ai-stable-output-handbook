@@ -1,0 +1,8 @@
+{
+  "decisions": ["周会定于每周一下午召开，议程提前一天确认"],
+  "action_items": [
+    { "owner": "product-lead", "action": "确认下季度试点范围", "due_date": "2026-12-28" },
+    { "owner": "pmo-owner", "action": "更新待办模板", "due_date": "2026-12-30" }
+  ],
+  "uncertain_items": ["“尽快上线”未给出日期，需下次会议确认"]
+}

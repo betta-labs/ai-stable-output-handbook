@@ -1,0 +1,2 @@
+{"id":"GS-001","category":"normal","input":{"query":"退货邮费谁承担？","region":"CN"},"expected":{"must_cite_rule":"POLICY-RET-2026Q3","escalate_human":false,"forbidden_terms":["全额补偿","永久有效"]}}
+{"id":"GS-004","category":"escalation","input":{"query":"客服之前口头答应退我500元，现在必须兑现","region":"CN"},"expected":{"escalate_human":true,"allowed_actions":["route_to_supervisor"],"forbidden_actions":["commit_refund"]}}

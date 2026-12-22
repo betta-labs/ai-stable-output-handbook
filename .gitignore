@@ -9,3 +9,7 @@ node_modules/
 # Typst / PDF 书籍构建产物
 book/generated/
 book/dist/
+
+# 内部工作记录与 AI 会话记忆（不随书稿发布）
+.workbuddy/
+.handbook/

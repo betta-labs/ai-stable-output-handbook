@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/skill-card.schema.json",
+  "title": "Skill 卡机器可读头信息（SKILL.md Frontmatter）",
+  "description": "对应附录 A 第 11 节 Skill 卡模板。只约束结构与最小必填项，不替代人工验证、权限与业务判断。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "use_case_id",
+    "stage",
+    "owners",
+    "purpose",
+    "scope",
+    "excluded_uses",
+    "input_contract",
+    "output_contract",
+    "knowledge",
+    "verification",
+    "fallback"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^skill-[a-z0-9-]+$", "description": "能力单元唯一标识" },
+    "name": { "type": "string", "minLength": 1, "description": "Skill 名称" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "语义化版本" },
+    "use_case_id": { "type": "string", "pattern": "^UC-[A-Z0-9]+(-[A-Z0-9]+)+$", "description": "关联用例编号" },
+    "workflow_id": { "type": "string", "pattern": "^WF-[A-Z0-9]+(-[A-Z0-9]+)+$", "description": "关联工作流编号（如适用）" },
+    "stage": {
+      "type": "string",
+      "enum": ["candidate", "pilot", "limited-production", "controlled-production", "scale", "retired"],
+      "description": "当前阶段"
+    },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["business", "knowledge", "skill"],
+      "properties": {
+        "business": { "type": "string" },
+        "knowledge": { "type": "string" },
+        "skill": { "type": "string" }
+      }
+    },
+    "purpose": { "type": "string", "minLength": 1, "description": "业务目的" },
+    "scope": { "type": "string", "minLength": 1, "description": "适用范围" },
+    "excluded_uses": { "type": "string", "minLength": 1, "description": "禁止使用的情形" },
+    "input_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "excluded"],
+      "properties": {
+        "allowed": { "type": "string" },
+        "excluded": { "type": "string" }
+      }
+    },
+    "output_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "required_fields"],
+      "properties": {
+        "format": { "type": "string" },
+        "required_fields": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "version"],
+      "properties": {
+        "sources": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "context_pack": { "type": "string", "description": "上下文包编号与版本" },
+    "allowed_tools": { "type": "array", "items": { "type": "string" } },
+    "output_schema": { "type": "string", "description": "输出 JSON Schema 的相对路径" },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auto", "human", "reviewer"],
+      "properties": {
+        "auto": { "type": "string" },
+        "human": { "type": "string" },
+        "reviewer": { "type": "string" }
+      }
+    },
+    "fallback": { "type": "string", "minLength": 1, "description": "失败或验证不通过时的回退路径" }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/workflow-contract.schema.json",
+  "title": "工作流合约（Workflow Contract）机器可读记录",
+  "description": "对应附录 A 第 26 节工作流合约模板；用于把步骤、控制点、验证与回退写成可校验的结构。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workflow_id",
+    "name",
+    "use_case_id",
+    "version",
+    "status",
+    "business_owner",
+    "process_owner",
+    "goal",
+    "trigger",
+    "scope",
+    "inputs",
+    "outputs",
+    "steps",
+    "verification",
+    "human_control",
+    "fallback",
+    "metrics"
+  ],
+  "properties": {
+    "workflow_id": { "type": "string", "pattern": "^WF-[A-Z0-9]+(-[A-Z0-9]+)+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "use_case_id": { "type": "string", "pattern": "^UC-[A-Z0-9]+(-[A-Z0-9]+)+$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "status": {
+      "type": "string",
+      "enum": ["design", "pilot", "limited-production", "controlled-production", "paused", "retired"]
+    },
+    "business_owner": { "type": "string", "minLength": 1 },
+    "process_owner": { "type": "string", "minLength": 1 },
+    "technical_owner": { "type": "string" },
+    "goal": { "type": "string", "minLength": 1 },
+    "trigger": { "type": "string", "minLength": 1 },
+    "scope": { "type": "string", "minLength": 1 },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "excluded"],
+      "properties": {
+        "required": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "excluded": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "channel"],
+      "properties": {
+        "format": { "type": "string" },
+        "channel": { "type": "string" }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "executor", "input", "output", "check", "on_failure"],
+        "properties": {
+          "step": { "type": "string" },
+          "executor": { "type": "string", "description": "执行者：人、系统或 Skill" },
+          "input": { "type": "string" },
+          "output": { "type": "string" },
+          "check": { "type": "string", "description": "本步的验证或审批" },
+          "on_failure": { "type": "string", "description": "失败、异常或超时后的动作" }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auto", "human"],
+      "properties": {
+        "auto": { "type": "string" },
+        "human": { "type": "string" }
+      }
+    },
+    "human_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoints", "escalation"],
+      "properties": {
+        "checkpoints": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "escalation": { "type": "string" }
+      }
+    },
+    "fallback": { "type": "string", "minLength": 1 },
+    "metrics": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

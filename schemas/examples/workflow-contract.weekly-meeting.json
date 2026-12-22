@@ -1,0 +1,56 @@
+{
+  "workflow_id": "WF-PMO-001",
+  "name": "周会纪要与待办提取",
+  "use_case_id": "UC-PROD-001",
+  "version": "1.1.0",
+  "status": "pilot",
+  "business_owner": "product-lead",
+  "process_owner": "pmo-owner",
+  "goal": "将周会转写整理为可核对的纪要草稿与待办清单",
+  "trigger": "每周周会结束后由会议秘书发起",
+  "scope": "单一会议类型的纪要与待办提取；不自动发送、不更新外部任务系统",
+  "inputs": {
+    "required": ["周会转写文本", "已确认的会议议程"],
+    "excluded": ["未授权录音", "客户个人数据"]
+  },
+  "outputs": {
+    "format": "json",
+    "channel": "人工审核后由会议秘书保存"
+  },
+  "steps": [
+    {
+      "step": "1. 接收转写并检查完整性",
+      "executor": "工作流",
+      "input": "周会转写文本",
+      "output": "输入检查结果",
+      "check": "缺失或超长时停止",
+      "on_failure": "转人工补录"
+    },
+    {
+      "step": "2. 运行 Skill 生成纪要草稿",
+      "executor": "skill-meeting-minutes-v1",
+      "input": "转写文本与会议议程",
+      "output": "decisions/action_items/uncertain_items",
+      "check": "字段与日期格式检查",
+      "on_failure": "标记不确定项并转人工"
+    },
+    {
+      "step": "3. 人工核对与采用",
+      "executor": "会议秘书",
+      "input": "纪要草稿",
+      "output": "已确认纪要与待办",
+      "check": "逐项核对决议、责任人与截止日期",
+      "on_failure": "回到人工纪要模板"
+    }
+  ],
+  "verification": {
+    "auto": "输出字段完整性与日期格式检查",
+    "human": "会议秘书逐项核对决议、待办与不确定项"
+  },
+  "human_control": {
+    "checkpoints": ["人工核对后再保存", "不确定项必须由会议秘书确认"],
+    "escalation": "缺输入、工具异常或不确定项超过约定比例时转人工重做"
+  },
+  "fallback": "人工纪要模板 SOP v2，上一稳定版本 1.0.0",
+  "metrics": ["一次通过率", "实际采用率", "平均人工核对耗时"]
+}
