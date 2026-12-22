@@ -1,6 +1,6 @@
 {
   "name": "enterprise-ai-stable-output-handbook",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "《企业 AI 落地实战手册》的VitePress阅读站与内容校验工具。",
@@ -17,7 +17,7 @@
     "test:site": "node scripts/check-site.mjs",
     "generate:geo": "node scripts/generate-geo.mjs",
     "generate:og": "node scripts/generate-og.mjs",
-    "verify": "pnpm lint:content && pnpm docs:build && pnpm test:site",
+    "verify": "pnpm lint:content && pnpm lint:schemas && pnpm lint:validation && pnpm docs:build && pnpm test:site",
     "verify:project-pages": "pnpm lint:content && VITEPRESS_BASE=/ai-stable-output-handbook/ pnpm docs:build && VITEPRESS_EXPECTED_BASE=/ai-stable-output-handbook/ pnpm test:site"
   },
   "engines": {

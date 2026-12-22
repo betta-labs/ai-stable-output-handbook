@@ -18,7 +18,7 @@ editLink: false
   <div class="publication-hero__main">
     <p class="publication-hero__eyebrow">SANAGE / FIELD GUIDE 01 · ENTERPRISE AI</p>
     <h1>让 AI 真正进入<br>企业的<span>工作系统。</span></h1>
-    <p class="publication-hero__book">企业 AI 落地实战手册 <span>VERSION 2.1.0 · 2026</span></p>
+    <p class="publication-hero__book">企业 AI 落地实战手册 <span>VERSION 3.0.0 · 2026</span></p>
     <p class="publication-hero__lede">
       从业务诊断、最小闭环，到评测、治理与稳定运行。帮助团队把一次成功的 AI 使用，变成可复核、可维护、可接管的工作能力。
     </p>
@@ -178,7 +178,7 @@ editLink: false
 </section>
 
 <div class="home-colophon">
-  <p><strong>当前版本 v2.1.0</strong><br>网站用于结构化阅读与检索；GitHub 仓库保留版本、来源、事实卡与 PDF 构建真源。</p>
+  <p><strong>当前版本 v3.0.0</strong><br>网站用于结构化阅读与检索；GitHub 仓库保留版本、来源、事实卡与 PDF 构建真源。</p>
   <div class="home-colophon__links">
     <a href="./executive-summary">高管摘要</a>
     <a href="./download" data-analytics="handbook_pdf_click">下载 PDF</a>

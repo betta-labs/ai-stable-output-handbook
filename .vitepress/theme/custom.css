@@ -79,6 +79,8 @@
   --width-page: 1280px;
   --width-nav: 248px;
   --height-nav: 68px;
+  /* 让 VitePress 内部的导航高度、侧边栏 padding-top、本地导航与 curtain 高度都跟随自定义导航高度 */
+  --vp-nav-height: var(--height-nav);
 
   /* Spacing */
   --space-1: 4px;
@@ -161,6 +163,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   border-right: 1px solid var(--color-border);
   background: var(--color-paper) !important;
 }
+/* 桌面端侧边栏从视口顶部开始定位，顶部必须让出导航高度，否则第一组标题会被导航栏/curtain 盖住 */
+@media (min-width: 960px) {
+  .VPSidebar { padding-top: calc(var(--height-nav) + 24px) !important; }
+}
 .VPSidebar .group { margin-bottom: 22px; }
 .VPSidebar .VPSidebarItem .text { font-size: 13px; line-height: 1.5; }
 .VPSidebar .VPSidebarItem.level-0 > .item > .text { color: var(--color-ink); font-weight: 650; letter-spacing: 0.01em; }
@@ -172,11 +178,30 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .VPSidebar .VPSidebarItem.level-1.is-active > .link .text { color: var(--color-brand); font-weight: 650; }
 .VPSidebar .caret { color: var(--color-text-tertiary); }
 .VPDocAside { width: 208px !important; }
-.VPDocAsideOutline { padding-left: 18px !important; }
+.VPDocAsideOutline { padding-left: 8px !important; }
 .VPDocAsideOutline .outline-title { color: var(--color-text-tertiary); font-size: 11px; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; }
-.VPDocAsideOutline .outline-link { color: var(--color-text-secondary); font-size: 12px; line-height: 1.45; }
+/* 行高沿用 VitePress 默认 32px：useActiveAnchor 的标记位置按 32px 行计算（+39px），改小会错位。
+   长标题允许两行（16px × 2 = 32px），单行项也占 32px，保证标记不偏移。 */
+.VPDocAsideOutline .outline-link {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  height: 32px;
+  line-height: 16px;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
 .VPDocAsideOutline .outline-link:hover, .VPDocAsideOutline .outline-link.active { color: var(--color-brand); }
-.VPDocAsideOutline .outline-marker { background: var(--color-brand); }
+.VPDocAsideOutline .outline-marker { background: var(--color-brand); transition: background-color 0.5s; }
+/* 两行标题之间留白，避免索引读成一整段；标记按各链接自身 offsetTop 定位，间距不影响对齐 */
+.VPDocAsideOutline .VPDocOutlineItem.root > li { margin-bottom: 6px; }
+/* 长页索引允许纵向滚动，并显示细滚动条作为可见提示；移除底部渐变遮挡 */
+.VPDoc .aside .aside-container { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; padding-right: 6px; }
+.VPDoc .aside .aside-container::-webkit-scrollbar { display: block; width: 6px; }
+.VPDoc .aside .aside-container::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+.VPDoc .aside .aside-curtain { display: none; }
 
 /* Reading page */
 .VPContent { padding-top: var(--height-nav); }

@@ -46,8 +46,9 @@ for (const file of files) {
     const target = rawTarget.split('#')[0].split('?')[0]
     if (!target) continue
     let found = false
-    for (const baseDir of baseDirs) {
-      const absoluteTarget = path.resolve(baseDir, target)
+    // 站内绝对路径（以 / 开头）按仓库根目录解析，与 VitePress 路由写法一致
+    const searchBases = target.startsWith('/') ? [path.join(ROOT, target.slice(1))] : baseDirs.map((baseDir) => path.resolve(baseDir, target))
+    for (const absoluteTarget of searchBases) {
       const candidates = path.extname(absoluteTarget) ? [absoluteTarget] : [absoluteTarget, `${absoluteTarget}.md`, path.join(absoluteTarget, 'README.md')]
       if ((await Promise.all(candidates.map(exists))).some(Boolean)) {
         found = true
@@ -216,42 +217,41 @@ if (!errors.length) {
       const trailing = levelTwo.slice(summaryIndex + 1).filter((text) => text !== '参考资料')
       if (trailing.length) errors.push(`${name}：本章小结之后只允许出现“参考资料”，当前还有：${trailing.join('、')}`)
     }
-    // PRD v3.0 章首体例：先看答案 → 三件事 → 本章资产入口，且都在正文首节之前
+    // 精简章首体例：本章解决什么问题 → 先看答案（承载唯一核心结论）→ 三件事 → 正文首节；延伸资产放在章末
     const sourceLines = source.split('\n')
     const answerHeading = headings.find((heading) => heading.level === 2 && /^先看答案|^先看绿灯/.test(heading.text))
     const bodyAfterAnswer = headings.find((heading) => heading.level === 2 && answerHeading && heading.line > answerHeading.line)?.line ?? Infinity
+    const problemLine = sourceLines.findIndex((line) => line.startsWith('> **本章解决什么问题**：')) + 1
     const threeLine = sourceLines.findIndex((line) => line.includes('读完本章，你应能完成三件事')) + 1
-    const assetLine = sourceLines.findIndex((line) => line.startsWith('**本章资产入口：**')) + 1
+    const assetLine = sourceLines.findIndex((line) => line.startsWith('**延伸资产：**')) + 1
     if (!answerHeading) errors.push(`${name}：章首必须有“## 先看答案”（或“先看绿灯”）块`)
     if (!name.includes('开篇')) {
-      const signpostLine = sourceLines.findIndex((line) => line.startsWith('> **本章路标**：')) + 1
-      const practiceLine = sourceLines.findIndex((line) => line.startsWith('> **十分钟练习**：')) + 1
-      if (signpostLine === 0) errors.push(`${name}：章首必须有“> **本章路标**：”块（说明要避免的误判、本章产出与暂停边界）`)
-      else if (practiceLine !== signpostLine + 2) errors.push(`${name}：“本章路标”后必须紧跟一行“> **十分钟练习**：”`)
-      else if (answerHeading && signpostLine > answerHeading.line) errors.push(`${name}：“本章路标”应位于“先看答案”之前`)
+      if (problemLine === 0) errors.push(`${name}：章首必须有“> **本章解决什么问题**：”块（2–3 句，含本章产出与暂停边界）`)
+      else if (answerHeading && problemLine > answerHeading.line) errors.push(`${name}：“本章解决什么问题”应位于“先看答案”之前`)
+    }
+    // 旧模块不得回潮：路标、十分钟练习、本章职责、本章回答、章首资产入口、本章不要求三件事、章末重复的本章验收
+    for (const stale of ['> **本章路标**：', '> **十分钟练习**：', '> **本章职责**：', '**本章回答：**', '**本章资产入口：**', '本章不要求你做三件事', '## 本章验收']) {
+      if (source.includes(stale)) errors.push(`${name}：精简后不得再出现旧模块「${stale}」`)
     }
     if (threeLine === 0) errors.push(`${name}：章首必须说明“读完本章，你应能完成三件事”`)
-    if (assetLine === 0) errors.push(`${name}：章首必须给出“**本章资产入口：**”`)
-    if (answerHeading && threeLine && assetLine) {
-      const inOrder = answerHeading.line < threeLine && threeLine < assetLine && assetLine < bodyAfterAnswer
-      if (!inOrder) errors.push(`${name}：章首体例顺序应为 先看答案 → 三件事 → 本章资产入口 → 正文首节`)
-    }
-    // PRD v3.0 阶段 2：每个正文单元都要给读者问题，并给出三条可勾选的本章验收
-    const answerLine = sourceLines.findIndex((line) => line.startsWith('**本章回答：**')) + 1
-    const acceptanceHeading = headings.find((heading) => heading.level === 2 && heading.text.includes('本章验收：做到这三条'))
-    if (answerLine === 0) errors.push(`${name}：先看答案后必须给出“**本章回答：**”，先写读者问题再写结论`)
-    else if (answerHeading && !(answerHeading.line < answerLine && answerLine < threeLine)) {
-      errors.push(`${name}：“**本章回答：**”应位于先看答案标题之后、“读完本章，你应能完成三件事”之前`)
-    }
-    if (!acceptanceHeading) {
-      errors.push(`${name}：本章行动清单之前必须有“## 本章验收：做到这三条，才算读完”`)
-    } else if (acceptanceHeading.line > headings.find((heading) => heading.level === 2 && heading.text === '本章行动清单').line) {
-      errors.push(`${name}：本章验收应位于“## 本章行动清单”之前`)
+    if (assetLine === 0) {
+      errors.push(`${name}：章末必须给出“**延伸资产：**”`)
     } else {
-      const nextHeading = headings.find((heading) => heading.level === 2 && heading.line > acceptanceHeading.line)
-      const block = sourceLines.slice(acceptanceHeading.line, (nextHeading?.line ?? sourceLines.length + 1) - 1).join('\n')
+      const summaryLine = sourceLines.findIndex((line) => line.startsWith('## 本章小结')) + 1
+      if (summaryLine && assetLine < summaryLine) errors.push(`${name}：“**延伸资产：**”应位于“## 本章小结”之后`)
+      if ((sourceLines[assetLine - 2] ?? '').trim() !== '') errors.push(`${name}：“**延伸资产：**”前必须留一个空行，否则会与上一段合并渲染`)
+    }
+    if (answerHeading && threeLine) {
+      const inOrder = answerHeading.line < threeLine && threeLine < bodyAfterAnswer
+      if (!inOrder) errors.push(`${name}：章首体例顺序应为 先看答案 → 三件事 → 正文首节`)
+    }
+    // 行动清单统一用复选框，避免同一体例出现两套格式
+    const actionHeading = headings.find((heading) => heading.level === 2 && heading.text === '本章行动清单')
+    if (actionHeading) {
+      const nextHeading = headings.find((heading) => heading.level === 2 && heading.line > actionHeading.line)
+      const block = sourceLines.slice(actionHeading.line, (nextHeading?.line ?? sourceLines.length + 1) - 1).join('\n')
       const boxes = (block.match(/^- \[ \]/gm) ?? []).length
-      if (boxes !== 3) errors.push(`${name}：本章验收应恰含三条可勾选标准（- [ ]），当前 ${boxes} 条`)
+      if (boxes < 3) errors.push(`${name}：本章行动清单应使用“- [ ]”复选框且不少于 3 条，当前 ${boxes} 条`)
     }
     if (caseStudyFiles.has(name)) {
       const caseLine = sourceLines.findIndex((line) => line.startsWith('> **贯穿案例 · 教学情景（非企业事实）**')) + 1
@@ -259,8 +259,8 @@ if (!errors.length) {
         errors.push(`${name}：章首必须有标注为“教学情景（非企业事实）”的贯穿案例块`)
       } else {
         if (!sourceLines[caseLine - 1].includes('UC-PROD-001')) errors.push(`${name}：贯穿案例必须写明用例编号 UC-PROD-001`)
-        if (assetLine && !(assetLine < caseLine && caseLine < bodyAfterAnswer)) {
-          errors.push(`${name}：贯穿案例应位于“**本章资产入口：**”之后、正文首节之前`)
+        if (threeLine && !(threeLine < caseLine && caseLine < bodyAfterAnswer)) {
+          errors.push(`${name}：贯穿案例应位于“读完本章，你应能完成三件事”之后、正文首节之前`)
         }
       }
     }
@@ -283,6 +283,18 @@ if (!errors.length) {
     const heading = headingByFile.get(target)
     if (heading === undefined) continue
     if (label !== heading) errors.push(`README.md：目录条目“${label}”与 ${target} 的 H1“${heading}”不一致`)
+  }
+
+  // 章标题单一来源：页面元标题（浏览器标签 / OG / JSON-LD）必须与章节 H1 同源，避免再次漂移
+  const pageMetaSource = await readFile(path.join(ROOT, '.vitepress/page-meta.ts'), 'utf8')
+  for (const [file, heading] of headingByFile) {
+    const match = heading.match(/^第 (\d+) 章 (.+)$/)
+    if (!match) continue
+    const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const entry = pageMetaSource.match(new RegExp(`'${escaped}': \\{ title: '([^']*)'`))
+    const expected = `第 ${match[1]} 章：${match[2]}`
+    if (!entry) errors.push(`page-meta.ts：缺少 ${file} 的标题条目`)
+    else if (entry[1] !== expected) errors.push(`page-meta.ts：${file} 的 title“${entry[1]}”与 H1 不同源，应为“${expected}”`)
   }
 }
 
@@ -379,7 +391,7 @@ if (!errors.length) {
     ['06-第6章-场景落地：最小闭环设计.md', '四动作不互替'],
     ['09-第9章-Agent与自动化：决策框架与治理要点.md', '本章只解释 Agent 在执行过程中如何使用记忆'],
     ['11-第11章-价值评估与评测体系：如何算清AI的账.md', '本章是评测方法、指标、ROI 与阶段决策的权威位置'],
-    ['12-第12章-治理与组织协同.md', '本节不建立评测方法'],
+    ['12-第12章-治理与组织协同.md', '本节只回答治理问题'],
     ['12-第12章-治理与组织协同.md', '维护责任、执行责任、审批权和风险接受权是四种不同的责任'],
     ['13-第13章-人机协同与组织生产方式.md', '责任分离（见第 12 章）'],
     ['14-第14章-AI依赖与组织韧性.md', '三个动作的区别与顺序'],
@@ -420,6 +432,29 @@ if (!errors.length) {
   }
   for (const heading of ['## 案例六：客服知识冲突', '## 案例七：工具重复写入与幂等失效', '## 案例八：权限与上下文越界']) {
     if (!casebook.includes(heading)) errors.push(`附录 G：缺少补缺案例「${heading.replace(/^## /, '')}」`)
+  }
+}
+
+// 版本号单一来源：package.json 为唯一真源，发布物与页面文案必须同步
+{
+  const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'))
+  const version = pkg.version
+  const versionClaims = [
+    ['README.md', `**工作版本**：v${version}`],
+    ['updates.md', `## 当前版本：v${version}`],
+    ['download.md', `当前版本为 **v${version}**`],
+    ['index.md', `VERSION ${version} · `],
+    ['index.md', `当前版本 v${version}`],
+    ['00-自序.md', `当前工作版本：v${version}。`],
+    ['about.md', `当前工作版本：v${version}`],
+    ['book/book.yaml', `version: v${version}`],
+    ['.vitepress/config.mts', `version: '${version}'`],
+    ['updates.md', `description: 查看《企业 AI 落地实战手册》v${version} 的范围`],
+  ]
+  const cache = new Map()
+  for (const [file, claim] of versionClaims) {
+    if (!cache.has(file)) cache.set(file, await readFile(path.join(ROOT, file), 'utf8'))
+    if (!cache.get(file).includes(claim)) errors.push(`${file}：版本口径未与 package.json（v${version}）同步，缺少「${claim}」`)
   }
 }
 

@@ -297,7 +297,7 @@ export default defineConfig({
     const schema = isHome
       ? { '@context': 'https://schema.org', '@graph': [
         { '@type': 'WebSite', '@id': WEBSITE_ID, name: '企业 AI 落地实战手册', url: SITE_URL, inLanguage: 'zh-Hans', description: DEFAULT_DESCRIPTION, publisher: PUBLISHER },
-        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', version: '2.1.0', inLanguage: 'zh-Hans', author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: og.image, description: DEFAULT_DESCRIPTION }
+        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', version: '3.0.0', inLanguage: 'zh-Hans', author: { '@type': 'Person', name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: og.image, description: DEFAULT_DESCRIPTION }
       ] }
       : isAbout
         ? { '@context': 'https://schema.org', '@graph': [
@@ -389,7 +389,7 @@ export default defineConfig({
       ] }
     ],
     sidebar,
-    outline: { level: [2, 3], label: '本页索引' },
+    outline: { level: 2, label: '本页索引' },
     search: { provider: 'local', options: { detailedView: true } },
     socialLinks: [{ icon: 'github', link: REPOSITORY_URL }],
     editLink: { pattern: `${REPOSITORY_URL}/edit/main/:path`, text: '在 GitHub 中建议修订' },

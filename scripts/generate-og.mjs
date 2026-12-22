@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = path.join(ROOT, 'public')
-const VERSION = '2.1.0'
+import { VERSION } from './version.mjs'
 
 const groups = [
   {
@@ -55,7 +55,7 @@ for (const group of groups) {
     .replace('从最小闭环到稳定产出的企业运行系统', escapeXml(group.subtitle))
     .replace('可复核  ·  可维护  ·  可接管', escapeXml(group.label))
     .replace('width="66" height="14" fill="#A64F39"', `width="66" height="14" fill="${group.accent}"`)
-    .replace('>v2.1.0<', `>v${VERSION}<`)
+    .replace(/>v[\d.]+</, `>v${VERSION}<`)
   const svgPath = path.join(PUBLIC, `${group.file}.svg`)
   await writeFile(svgPath, svg, 'utf8')
   if (process.platform === 'darwin') {

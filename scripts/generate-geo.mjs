@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = path.join(ROOT, '.vitepress', 'dist')
 const SITE_URL = 'https://handbook.sanage.xyz'
-const VERSION = '2.1.0'
+import { VERSION } from './version.mjs'
 const BOOK_NAME = '企业 AI 落地实战手册'
 const SUMMARY = '面向业务、交付、治理与工程团队，提供从自诊断、最小闭环、上下文工程、Agent 治理、评测体系到合规回退的可复用方法与模板，把 AI 从个人提效推进为可复核、可维护、可接管的稳定产出运行系统。'
 
@@ -64,9 +64,13 @@ const GROUP_ORDER = ['阅读入口', '手册正文（16 章、开篇与后记）
 
 async function main() {
   const sitemap = await readFile(path.join(DIST, 'sitemap.xml'), 'utf8')
-  const entries = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)]
-    .map((match) => ({ url: match[1], lastmod: match[2] }))
+  // lastmod 由 git 提交时间生成；尚未提交的新页面会缺少该字段，不能因此被 GEO 清单静默丢弃。
+  const entries = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)]
+    .map((match) => ({ url: match[1], lastmod: match[2] || null }))
   if (!entries.length) throw new Error('sitemap.xml 中没有可用于生成 GEO 清单的条目。')
+  const fallbackLastmod = entries.map((entry) => entry.lastmod).filter(Boolean).sort().at(-1)
+    ?? new Date().toISOString().slice(0, 10)
+  for (const entry of entries) if (!entry.lastmod) entry.lastmod = fallbackLastmod
 
   const pages = []
   for (const entry of entries) {

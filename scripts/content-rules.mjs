@@ -164,7 +164,7 @@ export const p0ContentRules = [
     id: 'P0-020', layer: 'contract',
     message: '第6章与附录A：必须区分可逆探索与受控运行，并说明切换条件',
     checks: [
-      { source: 'chapterSix', mode: 'include', values: ['探索轨不是受控运行的简化版'] },
+      { source: 'chapterSix', mode: 'include', values: ['探索轨与受控运行轨：切换条件与证据边界'] },
       { source: 'appendix', mode: 'include', values: ['选择探索轨或受控运行轨'] },
     ],
   },
@@ -398,8 +398,8 @@ export const p0ContentRules = [
   },
   {
     id: 'P0-060', layer: 'structure',
-    message: '第3章：必须保留「本章回答」与「本章验收」两个可检验要素',
-    checks: [{ source: 'chapterThree', mode: 'include', values: ['**本章回答：**', '本章验收：做到这三条'] }],
+    message: '第3章：必须保留「先看答案」与章首三件事两个可检验要素',
+    checks: [{ source: 'chapterThree', mode: 'include', values: ['## 先看答案', '读完本章，你应能完成三件事'] }],
   },
   {
     id: 'P0-061', layer: 'wording',
@@ -413,8 +413,8 @@ export const p0ContentRules = [
   },
   {
     id: 'P0-063', layer: 'structure',
-    message: '第9章：必须保留「本章回答」与「本章验收」两个可检验要素',
-    checks: [{ source: 'chapterNine', mode: 'include', values: ['**本章回答：**', '本章验收：做到这三条'] }],
+    message: '第9章：必须保留「先看答案」与章首三件事两个可检验要素',
+    checks: [{ source: 'chapterNine', mode: 'include', values: ['## 先看答案', '读完本章，你应能完成三件事'] }],
   },
   {
     id: 'P0-064', layer: 'contract',
@@ -423,8 +423,8 @@ export const p0ContentRules = [
   },
   {
     id: 'P0-065', layer: 'structure',
-    message: '第12章：必须保留「本章回答」与「本章验收」两个可检验要素',
-    checks: [{ source: 'chapterTwelve', mode: 'include', values: ['**本章回答：**', '本章验收：做到这三条'] }],
+    message: '第12章：必须保留「先看答案」与章首三件事两个可检验要素',
+    checks: [{ source: 'chapterTwelve', mode: 'include', values: ['## 先看答案', '读完本章，你应能完成三件事'] }],
   },
   {
     id: 'P0-066', layer: 'contract',

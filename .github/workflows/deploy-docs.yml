@@ -46,6 +46,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Validate Markdown links
         run: pnpm lint:content
+      - name: Validate machine-readable contracts
+        run: pnpm lint:schemas
+      - name: Validate reader-validation kit
+        run: pnpm lint:validation
       - name: Build VitePress site
         env:
           VITEPRESS_BASE: ${{ steps.pages.outputs.base_path }}/
