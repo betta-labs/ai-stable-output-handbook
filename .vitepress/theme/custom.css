@@ -11,8 +11,8 @@
   --color-surface-muted: #efeee8;
   --color-ink: #242821;
   --color-ink-deep: #181c17;
-  --color-text-secondary: #6d7169;
-  --color-text-tertiary: #8b8e86;
+  --color-text-secondary: #59635d;
+  --color-text-tertiary: #686d65;
   --color-border: #e5e3dc;
   --color-border-strong: #cfcec5;
   --color-brand: #28594d;
@@ -249,7 +249,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 }
 .VPDoc h3 { margin: 38px 0 14px; font-size: 1.16rem; line-height: 1.45; letter-spacing: -0.015em; }
 .VPDoc h4 { margin: 28px 0 12px; font-size: 1rem; line-height: 1.5; }
-.VPDoc p, .VPDoc li { font-family: var(--font-body); font-size: 16px; line-height: 1.82; }
+.VPDoc p, .VPDoc li { font-family: var(--font-body); font-size: 17px; line-height: 1.8; }
 .VPDoc p { margin: 18px 0; color: #363b33; }
 .VPDoc li + li { margin-top: 7px; }
 .VPDoc ul, .VPDoc ol { padding-left: 1.35rem; }
@@ -271,9 +271,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   color: var(--color-ink);
   background: var(--color-surface-muted);
 }
-.VPDoc blockquote p { margin: 0; color: #474c44; font-size: 14px; line-height: 1.8; }
+.VPDoc blockquote p { margin: 0; color: #474c44; font-size: 15px; line-height: 1.8; }
 .VPDoc blockquote p + p { margin-top: 10px; }
 .VPDoc blockquote strong { color: var(--color-ink); }
+/* 提示块首句标签（先看答案 / 适用边界 / 暂停规则等）视觉上与普通强调区分，便于扫读定位 */
+.VPDoc blockquote p:first-child > strong:first-child {
+  color: var(--color-ink-deep);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
 .VPDoc .custom-block { margin: 28px 0; padding: 18px 20px; border: 0; border-left: 2px solid var(--color-border-strong); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--color-surface-muted); }
 .VPDoc .custom-block .custom-block-title { margin-bottom: 8px; font-size: 13px; letter-spacing: 0.02em; }
 .VPDoc .custom-block p { font-size: 14px; }
@@ -373,7 +379,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   line-height: 1.12;
 }
 .publication-hero h1 span { color: var(--color-brand); }
-.publication-hero__book { margin: 24px 0 0 !important; color: var(--color-ink) !important; font-size: 17px !important; font-weight: 650; line-height: 1.5 !important; }
+.publication-hero__byline { margin: 18px 0 0 !important; color: var(--color-text-secondary) !important; font-size: 14px !important; font-weight: 560; line-height: 1.6 !important; }
+.publication-hero__book { margin: 16px 0 0 !important; color: var(--color-ink) !important; font-size: 17px !important; font-weight: 650; line-height: 1.5 !important; }
 .publication-hero__book span { margin-left: 12px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; }
 .publication-hero__lede { max-width: 690px; margin: 20px 0 0 !important; color: var(--color-text-secondary) !important; font-size: 16px !important; line-height: 1.9 !important; }
 .publication-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; margin-top: 34px; }
@@ -382,6 +389,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .publication-hero__actions .button-primary:hover { background: var(--color-brand-hover); transform: translateY(-1px); }
 .publication-hero__actions .button-secondary { padding: 12px 0; border-bottom: 1px solid var(--color-border-strong); color: var(--color-ink); }
 .publication-hero__actions .button-secondary:hover { border-color: var(--color-brand); color: var(--color-brand); }
+.publication-hero__actions .button-tertiary { padding: 12px 0; color: var(--color-text-secondary); }
+.publication-hero__actions .button-tertiary:hover { color: var(--color-brand); }
+.publication-hero__quick { margin: 18px 0 0 !important; color: var(--color-text-tertiary) !important; font-size: 12px !important; line-height: 1.8 !important; }
+.publication-hero__quick a { padding-bottom: 2px; border-bottom: 1px solid var(--color-border-strong); color: var(--color-ink); font-weight: 600; text-decoration: none; }
+.publication-hero__quick a:hover { border-color: var(--color-brand); color: var(--color-brand); }
 .publication-hero__aside { align-self: end; padding-bottom: 4px; }
 .publication-hero__principles { margin: 0; padding: 20px 0 0; border-top: 2px solid var(--color-ink); list-style: none; }
 .publication-hero__principles li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--color-border); }

@@ -18,6 +18,7 @@ editLink: false
   <div class="publication-hero__main">
     <p class="publication-hero__eyebrow">SANAGE / FIELD GUIDE 01 · ENTERPRISE AI</p>
     <h1>企业 AI<br><span>落地实战</span>手册</h1>
+    <p class="publication-hero__byline">Jace 著 · 面向企业管理者与 AI 落地团队的实战手册</p>
     <p class="publication-hero__book">让 AI 真正进入企业的工作系统 <span>VERSION 3.0.0 · 2026</span></p>
     <p class="publication-hero__lede">
       从业务诊断、最小闭环，到 Agent 工作流、评测治理与稳定运行，帮助企业将 AI 从单次尝试转化为可复核、可维护、可接管的工作能力。
@@ -25,7 +26,11 @@ editLink: false
     <div class="publication-hero__actions">
       <a class="button-primary" href="./start" data-analytics="handbook_cta_click">从问题开始 <span aria-hidden="true">&nbsp;→</span></a>
       <a class="button-secondary" href="./handbook/preface">阅读完整手册 <span aria-hidden="true">↗</span></a>
+      <a class="button-tertiary" href="./download" data-analytics="handbook_pdf_click">下载 PDF</a>
     </div>
+    <p class="publication-hero__quick">
+      只想先跑通一个场景？<a href="./lightweight-start">轻量启动</a> · <a href="./quickstart">角色化快速开始</a> · <a href="./executive-summary">高管摘要</a>
+    </p>
   </div>
   <aside class="publication-hero__aside" aria-label="手册使用原则">
     <ol class="publication-hero__principles">
@@ -38,10 +43,10 @@ editLink: false
 </header>
 
 <div class="publication-stats" aria-label="手册内容规模">
-  <div class="publication-stat"><strong>16</strong><span>核心章节</span></div>
+  <div class="publication-stat"><strong>16</strong><span>个正文章节</span></div>
   <div class="publication-stat"><strong>55</strong><span>模板资产</span></div>
   <div class="publication-stat"><strong>07</strong><span>附录工具集</span></div>
-  <p class="publication-stat__note">方法、案例与证据分开维护。<br>正文是方法论的唯一权威位置。</p>
+  <p class="publication-stat__note">完整方法在正文，<br>模板帮你执行，案例帮你核对。</p>
 </div>
 
 <section class="editorial-section" aria-label="按当前问题选择入口">
@@ -178,13 +183,13 @@ editLink: false
 </section>
 
 <div class="home-colophon">
-  <p><strong>当前版本 v3.0.0</strong><br>网站用于结构化阅读与检索；GitHub 仓库保留版本、来源、事实卡与 PDF 构建真源。</p>
+  <p><strong>当前版本 v3.0.0</strong><br>网站用于结构化阅读与检索；开源仓库保留版本记录、来源与 PDF 构建。</p>
   <div class="home-colophon__links">
     <a href="./executive-summary">高管摘要</a>
     <a href="./download" data-analytics="handbook_pdf_click">下载 PDF</a>
     <a href="./about">关于作者</a>
     <a href="./updates">版本更新</a>
-    <a href="https://github.com/betta-labs/enterprise-ai-handbook" data-analytics="handbook_source_click">GitHub 真源 ↗</a>
+    <a href="https://github.com/betta-labs/enterprise-ai-handbook" data-analytics="handbook_source_click">开源仓库与版本记录 ↗</a>
   </div>
 </div>
 
@@ -192,13 +197,13 @@ editLink: false
   <div class="archive-section__header">
     <div>
       <p class="archive-panel__label">SITE INDEX / CONTENT RESPONSIBILITIES</p>
-      <h2 class="archive-section__title">六类入口，职责互不重叠</h2>
+      <h2 class="archive-section__title">选择适合你的阅读方式</h2>
     </div>
     <a class="archive-section__more" href="./start">默认入口：从问题开始 →</a>
   </div>
 </section>
 
-全站内容分六区。**正文是方法论的唯一权威位置**；其余五区只负责分流、重组、取用和核对，不建立第二套定义。
+全站内容分六区。完整方法在正文，模板帮你执行，案例帮你核对；其余各区只负责分流、重组、取用和核对，不另建方法。
 
 <table class="zone-map">
   <thead>
