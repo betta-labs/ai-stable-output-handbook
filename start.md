@@ -1,6 +1,6 @@
 ---
 title: 从问题开始
-description: 遇到企业 AI 落地、Agent 治理、输出质量或 ROI 测算等具体约束时，按问题定位《企业 AI 落地实战手册》的推荐阅读路径、对应章节与可直接取用的模板。
+description: 遇到企业 AI 落地合规清单、Agent 幂等性设计、Text-to-SQL 评测、输出质量或 ROI 测算等问题时，直达对应章节、真实锚点与可复用模板。
 pageClass: topic-page
 outline: false
 aside: false
@@ -57,6 +57,16 @@ editLink: false
 | “团队小、人少、预算有限，不知道能不能开始。” | 不等到有完整平台、所有模板或专职团队才学习。 | [轻量启动](/lightweight-start) → [探索轨与受控运行轨](/handbook/design-a-minimum-closed-loop) |
 
 > 这些入口最终都回到同一方法内核：先场景，后工具；先证据，后扩大；在影响升级时再升级控制。
+
+## 按具体问题直达方法与示例
+
+下面的入口使用读者和工程团队常用的检索说法，但都指向主手册已有内容，不另建重复的方法论页面。
+
+| 你正在查的问题 | 直达内容 | 你会看到什么 |
+| --- | --- | --- |
+| 企业 AI 落地合规清单 | [第 15 章：安全合规自检清单](/handbook/security-and-compliance#七、安全合规自检清单) | 数据分级、PII、供应商与法规边界，以及上线前后的逐项自检。 |
+| Agent 幂等性设计与重复写入 | [第 9 章：状态机、结构化约束与幂等恢复](/handbook/agent-and-automation-governance#_4-状态机、结构化约束与幂等恢复-限制轨道-而非要求模型更聪明) · [附录 G：工具重复写入与幂等失效](/appendices/ai-failure-casebook#案例七：工具重复写入与幂等失效) | 幂等键、超时先查询、事务补偿、人工确认与失败复验。 |
+| Text-to-SQL 评测与受控取数 | [第 16 章：只读 Text-to-SQL 取数辅助](/handbook/public-cases-and-teaching-scenarios#_1-场景-a-只读-text-to-sql-取数辅助-数据边界控制) | 只读账号、查询范围、结果核验、Golden Set 与人工复核的教学设计；该情景不是实际运行效果记录。 |
 
 | 你现在遇到的情形 | 推荐先读 | 下一步资产 |
 | --- | --- | --- |

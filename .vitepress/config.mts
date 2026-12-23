@@ -218,6 +218,26 @@ const slugifyHeading = (text: string) => text.trim().toLowerCase()
 const GLOSSARY_SOURCE = '22-附录F-术语表.md'
 const APPENDIX_A_SOURCE = '17-附录A-可直接复用的清单与模板.md'
 const APPENDIX_A_ROUTE = routeForSource(APPENDIX_A_SOURCE)
+const IMPLEMENTATION_SOURCE = 'learn/enterprise-ai/implementation.md'
+// TechArticle 只用于确实讨论工程、数据、评测或安全控制的页面；战略与组织章节仍保留 Article。
+const TECH_ARTICLE_SOURCES = new Set([
+  '04-第4章-从单次生成到可复现工作流.md',
+  '05-第5章-数据与知识：稳定产出的地基.md',
+  '09-第9章-Agent与自动化：决策框架与治理要点.md',
+  '10-第10章-能力专题：RAG、微调与多模态的适用判断.md',
+  '11-第11章-价值评估与评测体系：如何算清AI的账.md',
+  '14-第14章-AI依赖与组织韧性.md',
+  '15-第15章-安全与合规.md',
+  '16-第16章-完整案例集.md',
+  APPENDIX_A_SOURCE,
+  '18-附录B-常用指标与评测方法.md',
+  '19-附录C-工具与平台参考.md',
+  '23-附录G-AI-Failure-Casebook.md',
+  'learn/ai-agent/governance.md',
+  'learn/ai-agent/workflow-vs-agent.md',
+  'learn/ai-reliability/evaluation.md',
+  'learn/ai-reliability/knowledge-base.md'
+])
 
 function chapterParts() {
   return Object.keys(pageRoutes)
@@ -255,6 +275,29 @@ function templateIndex() {
     .filter((match): match is RegExpMatchArray => Boolean(match) && Number(match[1]) >= 1)
     .map((match) => ({ n: Number(match[1]), name: match[2].trim() }))
     .sort((a, b) => a.n - b.n)
+}
+
+// 只把正文中实际存在的五步操作声明为 HowTo；步骤名与首段说明直接取自可见正文。
+function implementationSteps() {
+  const steps: Array<{ name: string; text: string; url: string }> = []
+  let current: { name: string; text: string; url: string } | undefined
+  for (const line of readSource(IMPLEMENTATION_SOURCE).split('\n')) {
+    const heading = line.match(/^## [一二三四五]、(.+)$/)
+    if (heading) {
+      const fullHeading = line.replace(/^## /, '').trim()
+      current = {
+        name: heading[1].trim(),
+        text: '',
+        url: `${SITE_URL}${routeForSource(IMPLEMENTATION_SOURCE)}#${slugifyHeading(fullHeading)}`
+      }
+      steps.push(current)
+      continue
+    }
+    if (/^## /.test(line)) current = undefined
+    const text = line.trim()
+    if (current && !current.text && text && !/^[#>\-*]/.test(text)) current.text = stripInline(text)
+  }
+  return steps
 }
 
 function buildBreadcrumb(source: string, title: string, canonicalUrl: string) {
@@ -376,7 +419,7 @@ export default defineConfig({
           { '@type': 'BreadcrumbList', itemListElement: breadcrumb }
         ] }
         : { '@context': 'https://schema.org', '@graph': [
-          { '@type': 'Article', '@id': `${canonicalUrl}#article`, headline: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }, image: og.image, ...(lastUpdated ? { dateModified: lastUpdated } : {}), author: { '@type': 'Person', '@id': AUTHOR_ID, name: 'Jace', url: AUTHOR_URL }, publisher: PUBLISHER, isPartOf: { '@id': BOOK_ID },
+          { '@type': TECH_ARTICLE_SOURCES.has(source) ? 'TechArticle' : 'Article', '@id': `${canonicalUrl}#article`, headline: title, description, inLanguage: 'zh-Hans', url: canonicalUrl, mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }, image: og.image, ...(lastUpdated ? { dateModified: lastUpdated } : {}), author: { '@type': 'Person', '@id': AUTHOR_ID, name: 'Jace', url: AUTHOR_URL, sameAs: REPOSITORY_URL }, publisher: PUBLISHER, isPartOf: { '@id': BOOK_ID },
             ...(source === GLOSSARY_SOURCE ? {
               about: { '@id': `${canonicalUrl}#glossary` }
             } : {}) },
@@ -405,6 +448,20 @@ export default defineConfig({
               position: tpl.n,
               name: tpl.name,
               url: `${SITE_URL}${APPENDIX_A_ROUTE}#tpl-${tpl.n}`
+            }))
+          }] : []),
+          ...(source === IMPLEMENTATION_SOURCE ? [{
+            '@type': 'HowTo',
+            '@id': `${canonicalUrl}#howto`,
+            name: title,
+            description,
+            inLanguage: 'zh-Hans',
+            step: implementationSteps().map((step, index) => ({
+              '@type': 'HowToStep',
+              position: index + 1,
+              name: step.name,
+              text: step.text,
+              url: step.url
             }))
           }] : []),
           ...(faqEntry ? [{

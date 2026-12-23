@@ -42,11 +42,18 @@ const visibleText = (html) => (html.split('<body>')[1] ?? html)
   .replace(/&lt;/gi, '<')
   .replace(/&gt;/gi, '>')
   .replace(/\s+/g, ' ')
+const normalizedText = (text) => text.replace(/\s/g, '')
 const seenTitles = new Map()
 const seenDescriptions = new Map()
 
 for (const file of requiredFiles) {
   try { await readFile(path.join(DIST, file)) } catch { failures.push(`缺少构建产物：${file}`) }
+}
+
+// 本站 PDF 只通过 GitHub Raw 分发；不要复制进 public/，否则静态托管无法补充 canonical 或 X-Robots-Tag。
+const distFiles = await readdir(DIST, { recursive: true }).catch(() => [])
+for (const file of distFiles) {
+  if (String(file).toLowerCase().endsWith('.pdf')) failures.push(`PDF 不应发布到本站静态产物，以免与 HTML 形成重复索引：${file}`)
 }
 
 const index = await readFile(path.join(DIST, 'index.html'), 'utf8').catch(() => '')
@@ -63,6 +70,18 @@ if (!index.includes('og-handbook.png')) failures.push('首页未使用PNG社交�
 if (index.includes('og-handbook.svg')) failures.push('首页仍将SVG用作社交分享图。')
 const notFound = await readFile(path.join(DIST, '404.html'), 'utf8').catch(() => '')
 if (!notFound.includes('name="robots" content="noindex, nofollow"')) failures.push('404页面缺少noindex索引控制。')
+const startPage = await readFile(path.join(DIST, 'start.html'), 'utf8').catch(() => '')
+for (const phrase of ['企业 AI 落地合规清单', 'Agent 幂等性设计与重复写入', 'Text-to-SQL 评测与受控取数']) {
+  if (!startPage.includes(phrase)) failures.push(`从问题开始页缺少具体检索意图入口：${phrase}`)
+}
+for (const [file, anchor] of [
+  ['handbook/security-and-compliance.html', '七、安全合规自检清单'],
+  ['handbook/agent-and-automation-governance.html', '_4-状态机、结构化约束与幂等恢复-限制轨道-而非要求模型更聪明'],
+  ['handbook/public-cases-and-teaching-scenarios.html', '_1-场景-a-只读-text-to-sql-取数辅助-数据边界控制']
+]) {
+  const target = await readFile(path.join(DIST, file), 'utf8').catch(() => '')
+  if (!target.includes(`id="${anchor}"`)) failures.push(`具体问题入口的目标锚点不存在：${file}#${anchor}`)
+}
 if (!sitemap.includes('https://handbook.sanage.xyz/handbook/preface')) failures.push('站点地图未包含手册章节入口。')
 if (!sitemap.includes('https://handbook.sanage.xyz/handbook/ai-strategy-and-alignment')) failures.push('站点地图未包含战略章节。')
 if (!sitemap.includes('https://handbook.sanage.xyz/quickstart')) failures.push('站点地图未包含快速开始页面。')
@@ -97,10 +116,39 @@ for (const link of llmsLinks) {
   if (!selfLinks.has(link) && !canonicals.has(link)) failures.push(`llms.txt 中的链接未命中 canonical：${link}`)
 }
 const listed = new Set(llmsLinks.filter((link) => !selfLinks.has(link)))
-if (canonicals.size && listed.size !== canonicals.size) {
-  failures.push(`llms.txt 覆盖不完整：列出 ${listed.size} 条，canonical 共 ${canonicals.size} 条。`)
+const coreCanonicals = new Set([...canonicals].filter((url) => {
+  const pathname = new URL(url).pathname
+  if (pathname.startsWith('/handbook/') || pathname === '/templates') return true
+  if (pathname.startsWith('/appendices/')) return pathname !== '/appendices/about-the-author'
+  if (pathname.startsWith('/learn/')) return !/^\/learn\/[^/]+\/?$/.test(pathname)
+  return false
+}))
+for (const url of coreCanonicals) {
+  if (!listed.has(url)) failures.push(`llms.txt 缺少核心方法页面：${url}`)
 }
-if (!llmsFull.includes('URL: https://handbook.sanage.xyz/')) failures.push('llms-full.txt 未包含首页正文条目。')
+for (const url of listed) {
+  if (!coreCanonicals.has(url)) failures.push(`llms.txt 混入了非核心或重复页面：${url}`)
+}
+for (const required of [
+  'URL: https://handbook.sanage.xyz/handbook/preface',
+  'URL: https://handbook.sanage.xyz/appendices/reusable-checklists-and-templates',
+  'URL: https://handbook.sanage.xyz/learn/enterprise-ai/implementation',
+  'https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/agent-contract.schema.json'
+]) {
+  if (!llmsFull.includes(required)) failures.push(`llms-full.txt 缺少核心正文或契约链接：${required}`)
+}
+for (const excluded of [
+  'URL: https://handbook.sanage.xyz/updates',
+  'URL: https://handbook.sanage.xyz/download',
+  'URL: https://handbook.sanage.xyz/about',
+  'URL: https://handbook.sanage.xyz/cases/',
+  'URL: https://handbook.sanage.xyz/evidence/'
+]) {
+  if (llmsFull.includes(excluded)) failures.push(`llms-full.txt 应排除站务、导航或证据页面：${excluded}`)
+}
+if (llms.includes('https://handbook.sanage.xyz/updates') || llms.includes('https://handbook.sanage.xyz/download')) {
+  failures.push('llms.txt 不应收录版本历史或下载说明。')
+}
 if (!feed.includes('<rss version="2.0"') || !feed.includes('<item>')) failures.push('feed.xml 不是有效的 RSS 2.0 订阅源。')
 const feedLinks = [...feed.matchAll(/<link>([^<]+)<\/link>/g)].map((match) => match[1])
 for (const link of feedLinks) {
@@ -165,12 +213,36 @@ for (const file of await findHtmlFiles(DIST)) {
     const book = graph.find((node) => node['@type'] === 'Book')
     if (book && book['@id'] !== 'https://handbook.sanage.xyz/#book') failures.push(`${file} 的 Book 实体缺少稳定 @id。`)
     if (file === 'index.html' && !book) failures.push('首页缺少 Book 实体。')
-    const article = graph.find((node) => node['@type'] === 'Article')
+    const article = graph.find((node) => node['@type'] === 'Article' || node['@type'] === 'TechArticle')
     if (article) {
       if (!article['@id']) failures.push(`${file} 的 Article 缺少 @id。`)
       if (article.datePublished) failures.push(`${file} 仍声明无逐页依据的 datePublished。`)
       if (!article.dateModified) failures.push(`${file} 的 Article 缺少可核验的 dateModified。`)
       if (article.isPartOf?.['@id'] !== 'https://handbook.sanage.xyz/#book') failures.push(`${file} 的 Article.isPartOf 未引用单一 Book 实体。`)
+    }
+    if (file === 'handbook/agent-and-automation-governance.html' && article?.['@type'] !== 'TechArticle') {
+      failures.push('Agent 治理章节应使用 TechArticle，而不是泛化为 Article。')
+    }
+    if (article && (article.author?.['@id'] !== 'https://handbook.sanage.xyz/#author' || article.author?.url !== 'https://handbook.sanage.xyz/appendices/about-the-author')) {
+      failures.push(`${file} 的文章作者未关联稳定的 Person 实体与作者页。`)
+    }
+    const howTo = graph.find((node) => node['@type'] === 'HowTo')
+    if (file === 'learn/enterprise-ai/implementation.html') {
+      if (!howTo) failures.push('五步落地页缺少 HowTo 结构化数据。')
+      else {
+        const steps = howTo.step ?? []
+        if (steps.length !== 5) failures.push(`五步落地页的 HowTo 应为 5 步，当前为 ${steps.length} 步。`)
+        const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((match) => match[1]))
+        const text = normalizedText(visibleText(html))
+        for (const step of steps) {
+          const anchor = String(step.url ?? '').split('#')[1]
+          if (!anchor || !ids.has(anchor)) failures.push(`HowTo 步骤锚点无效：${step.name}`)
+          if (!step.name || !text.includes(normalizedText(step.name))) failures.push(`HowTo 步骤名未出现在可见正文：${step.name}`)
+          if (!step.text || !text.includes(normalizedText(step.text))) failures.push(`HowTo 步骤说明未出现在可见正文：${step.name}`)
+        }
+      }
+    } else if (howTo) {
+      failures.push(`${file} 不应在没有明确可见步骤时声明 HowTo。`)
     }
     if (file === 'index.html' && book) {
       const parts = book.hasPart ?? []
@@ -207,8 +279,7 @@ for (const file of await findHtmlFiles(DIST)) {
     const faq = graph.find((node) => node['@type'] === 'FAQPage')
     if (faq) {
       const answer = faq.mainEntity[0].acceptedAnswer.text
-      const normalized = (text) => text.replace(/\s/g, '')
-      if (!normalized(visibleText(html)).includes(normalized(answer))) failures.push(`${file} 的 FAQPage 答案与正文可见文本不一致。`)
+      if (!normalizedText(visibleText(html)).includes(normalizedText(answer))) failures.push(`${file} 的 FAQPage 答案与正文可见文本不一致。`)
     }
   }
   if (title) {

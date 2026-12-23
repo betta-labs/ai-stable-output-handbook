@@ -25,8 +25,8 @@ const metaContent = (html, attribute, value) => {
   return decode(tag?.match(/content="([^"]*)"/i)?.[1] ?? '')
 }
 
-/** 把 VitePress 正文 HTML 转成适合 LLM 阅读的带层级纯文本。 */
-function docToText(html) {
+/** 把 VitePress 正文 HTML 转成适合 LLM 阅读的带层级文本，并保留契约与来源链接。 */
+function docToText(html, pageUrl) {
   const start = html.search(/<div[^>]*class="vp-doc[^>]*>/)
   let fragment = ''
   if (start >= 0) {
@@ -40,6 +40,15 @@ function docToText(html) {
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<a class="header-anchor"[\s\S]*?<\/a>/gi, '')
+    .replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (_match, attributes, labelHtml) => {
+      const label = labelHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+      const href = attributes.match(/\bhref="([^"]*)"/i)?.[1]
+      if (!href) return label
+      try {
+        const target = new URL(decode(href), pageUrl).toString()
+        return label ? `[${label}](${target})` : target
+      } catch { return label }
+    })
     .replace(/<span class="lang">[\s\S]*?<\/span>/gi, '')
     .replace(/<h([1-6])[^>]*>/gi, (_m, level) => `\n\n${'#'.repeat(Number(level))} `)
     .replace(/<\/h[1-6]>/gi, '\n\n')
@@ -61,6 +70,15 @@ function groupOf(pathname) {
   return '阅读入口'
 }
 const GROUP_ORDER = ['阅读入口', '手册正文（16 章、开篇与后记）', '附录与方法资产', '按问题检索的专题', '案例与证据']
+
+// llms-full 不是站点镜像：只聚合方法论正文、方法附录与具体问题专题。
+// 版本历史、下载说明、作者介绍、专题导航和案例证据继续通过 canonical 单独访问，避免重复与站务噪音。
+function isCorePage(pathname) {
+  if (pathname.startsWith('/handbook/') || pathname === '/templates') return true
+  if (pathname.startsWith('/appendices/')) return pathname !== '/appendices/about-the-author'
+  if (pathname.startsWith('/learn/')) return !/^\/learn\/[^/]+\/?$/.test(pathname)
+  return false
+}
 
 async function main() {
   const sitemap = await readFile(path.join(DIST, 'sitemap.xml'), 'utf8')
@@ -98,16 +116,18 @@ async function main() {
       title: metaContent(html, 'property', 'og:title') || BOOK_NAME,
       description: metaContent(html, 'name', 'description'),
       group: groupOf(decoded),
-      text: docToText(html)
+      text: docToText(html, entry.url)
     })
   }
   if (pages.length !== entries.length) throw new Error(`有 ${entries.length - pages.length} 条 canonical 找不到对应 HTML，GEO 清单已中止生成。`)
+  const corePages = pages.filter((page) => isCorePage(page.pathname))
+  if (!corePages.length) throw new Error('没有可用于 llms.txt 的核心方法论页面。')
 
-  // ---- llms.txt：站点级机器可读清单 ----
+  // ---- llms.txt：核心内容清单，而不是全站导航的机械复制 ----
   const llms = [`# ${BOOK_NAME}`, '', `> ${SUMMARY}`, '',
-    `版本 ${VERSION} · ${pages.length} 个可索引页面 · 许可 CC BY-NC 4.0 · 内容真源为仓库 Markdown，引用请以各页 canonical URL 为准。`, '']
+    `版本 ${VERSION} · ${corePages.length} 个核心方法页面 · 许可 CC BY-NC 4.0 · 内容真源为仓库 Markdown，引用请以各页 canonical URL 为准。`, '']
   for (const group of GROUP_ORDER) {
-    const items = pages.filter((page) => page.group === group)
+    const items = corePages.filter((page) => page.group === group)
     if (!items.length) continue
     llms.push(`## ${group}`, '')
     for (const page of items) {
@@ -116,16 +136,17 @@ async function main() {
     llms.push('')
   }
   llms.push('## 可选', '',
-    `- [全文聚合（llms-full.txt）](${SITE_URL}/llms-full.txt): 全部 ${pages.length} 页正文按分组聚合，便于一次性读取。`,
+    `- [核心全文聚合（llms-full.txt）](${SITE_URL}/llms-full.txt): ${corePages.length} 个方法页面的正文按分组聚合；不含版本历史、下载说明、作者介绍、专题导航和案例证据。`,
     `- [更新订阅（feed.xml）](${SITE_URL}/feed.xml): 按 sitemap 最后修改时间生成的 RSS 2.0 订阅源。`, '')
   await writeFile(path.join(DIST, 'llms.txt'), llms.join('\n'), 'utf8')
 
-  // ---- llms-full.txt：全文聚合 ----
+  // ---- llms-full.txt：核心全文聚合；feed 仍基于全站页面，便于发现所有更新 ----
   const newest = entries.map((entry) => entry.lastmod).sort().at(-1)
-  const full = [`# ${BOOK_NAME}（全文聚合）`, '',
-    `> 由构建产物生成，按 ${GROUP_ORDER.length} 个分组聚合 ${pages.length} 页正文；内容截至 ${newest}。页面内相对链接不在此文件中展开，请以每节标注的 URL 为准。`, '']
+  const coreNewest = corePages.map((entry) => entry.lastmod).sort().at(-1)
+  const full = [`# ${BOOK_NAME}（核心方法全文）`, '',
+    `> 聚合 ${corePages.length} 个手册正文、方法附录与具体问题专题；内容截至 ${coreNewest}。已排除版本历史、下载说明、作者介绍、专题导航、案例与证据页面。每节标注 canonical URL，正文中的契约与来源链接保留为绝对地址。`, '']
   for (const group of GROUP_ORDER) {
-    const items = pages.filter((page) => page.group === group)
+    const items = corePages.filter((page) => page.group === group)
     if (!items.length) continue
     full.push(`# ${group}`, '')
     for (const page of items) {
@@ -161,7 +182,7 @@ ${items}
 `
   await writeFile(path.join(DIST, 'feed.xml'), feed, 'utf8')
 
-  console.log(`GEO 产物已生成：llms.txt（${pages.length} 条）、llms-full.txt、feed.xml（${recent.length} 条）。`)
+  console.log(`GEO 产物已生成：llms.txt（${corePages.length} 条核心内容）、llms-full.txt（${Buffer.byteLength(full.join('\n'))} 字节）、feed.xml（${recent.length} 条）。`)
 }
 
 main().catch((error) => { console.error(error.message ?? error); process.exit(1) })
