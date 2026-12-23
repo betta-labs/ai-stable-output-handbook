@@ -205,13 +205,18 @@ rm -f "$SRC_MAP_FILE"
 VERSION=$(node -p "require('$ROOT/package.json').version")
 OUTPUT="$DIST/企业AI落地实战手册-v${VERSION}.pdf"
 echo "[typst]  main.typ -> $(basename "$OUTPUT")"
-typst compile "$BOOK/main.typ" "$OUTPUT"
+typst compile --root "$ROOT" "$BOOK/main.typ" "$OUTPUT"
 
 # 生成预览图（可选，用于检查）
 rm -f "$DIST/preview/page-"*.png
-typst compile --format png --ppi 120 "$BOOK/main.typ" "$DIST/preview/page-{p}.png" 2>/dev/null || true
+typst compile --root "$ROOT" --format png --ppi 120 "$BOOK/main.typ" "$DIST/preview/page-{p}.png" 2>/dev/null || true
 
 PAGE_COUNT=$(ls "$DIST/preview/page-"*.png 2>/dev/null | wc -l | tr -d ' ')
+
+# 同步到仓库根目录：下载页与 GitHub Raw 链接指向根目录 PDF
+ROOT_OUTPUT="$ROOT/$(basename "$OUTPUT")"
+cp "$OUTPUT" "$ROOT_OUTPUT"
+echo "已同步: $(basename "$ROOT_OUTPUT")"
 
 echo ""
 echo "完成: $OUTPUT"

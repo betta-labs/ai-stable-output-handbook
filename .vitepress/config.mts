@@ -14,7 +14,7 @@ const SITE_URL = 'https://handbook.sanage.xyz'
 const WEBSITE_ID = `${SITE_URL}/#website`
 const BOOK_ID = `${SITE_URL}/#book`
 const REPOSITORY_URL = 'https://github.com/betta-labs/ai-stable-output-handbook'
-const DEFAULT_DESCRIPTION = '《企业 AI 落地实战手册》面向业务、交付、治理与工程团队，提供从最小闭环、上下文工程、Agent 治理、评测体系到合规回退的可复用方法与模板。'
+const DEFAULT_DESCRIPTION = '《企业 AI 落地实战手册》面向业务、交付、治理与工程团队，提供企业 AI 落地方法、实施指南，以及从最小闭环、上下文工程、Agent 治理、评测体系到合规回退的可复用方法与模板。'
 const requestedBase = process.env.VITEPRESS_BASE ?? '/'
 const BASE = (() => {
   const trimmed = requestedBase.trim().replace(/^\/+|\/+$/g, '')
@@ -33,7 +33,7 @@ function ogFor(source: string): { image: string; alt: string } {
   const route = routeForSource(source)
   return OG_GROUPS.find((group) => group.test(route)) ?? { image: OG_IMAGE, alt: OG_IMAGE_ALT }
 }
-const AUTHOR_URL = `${SITE_URL}/appendices/about-the-author`
+const AUTHOR_URL = `${SITE_URL}/about`
 const AUTHOR_ID = `${SITE_URL}/#author`
 const PUBLISHER_ID = `${SITE_URL}/#publisher`
 const PUBLISHER = { '@type': 'Organization', '@id': PUBLISHER_ID, name: 'SANAGE', url: 'https://sanage.xyz/' }
@@ -398,7 +398,7 @@ export default defineConfig({
     const canonicalUrl = source.endsWith('/index.md') && !canonical.endsWith('/') ? `${canonical}/` : canonical
     const isHome = canonicalUrl === `${SITE_URL}/`
     const isAbout = canonicalUrl === `${SITE_URL}/about`
-    const rawTitle = isHome ? '企业 AI 落地实战手册' : meta?.title ?? context.title
+    const rawTitle = isHome ? (context.title ?? '企业 AI 落地实战手册') : meta?.title ?? context.title
     const title = isHome ? rawTitle : rawTitle.replace(/｜企业 AI 落地实战手册$/, '')
     const description = meta?.description ?? context.description ?? DEFAULT_DESCRIPTION
     const lastUpdated = context.pageData.lastUpdated ? new Date(context.pageData.lastUpdated).toISOString() : undefined
@@ -408,10 +408,10 @@ export default defineConfig({
     const faqEntry = learnFaqAnswers[source]
     const schema = isHome
       ? { '@context': 'https://schema.org', '@graph': [
-        { '@type': 'WebSite', '@id': WEBSITE_ID, name: '企业 AI 落地实战手册', url: SITE_URL, inLanguage: 'zh-Hans', description: DEFAULT_DESCRIPTION, publisher: { '@id': PUBLISHER_ID } },
+        { '@type': 'WebSite', '@id': WEBSITE_ID, name: '企业 AI 落地实战手册', alternateName: ['企业AI落地实战手册', '企业 AI 实施指南'], url: SITE_URL, inLanguage: 'zh-Hans', description: DEFAULT_DESCRIPTION, publisher: { '@id': PUBLISHER_ID } },
         { '@type': 'Organization', '@id': PUBLISHER_ID, name: 'SANAGE', url: 'https://sanage.xyz/' },
         { '@type': 'Person', '@id': AUTHOR_ID, name: 'Jace', url: AUTHOR_URL, sameAs: REPOSITORY_URL },
-        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', version: '3.0.0', inLanguage: 'zh-Hans', author: { '@id': AUTHOR_ID }, publisher: { '@id': PUBLISHER_ID }, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: og.image, description: DEFAULT_DESCRIPTION, hasPart: chapterParts() }
+        { '@type': 'Book', '@id': BOOK_ID, name: '企业 AI 落地实战手册', alternateName: ['企业AI落地实战手册', '企业 AI 落地指南', '企业 AI 实施指南'], version: '3.0.0', inLanguage: 'zh-Hans', author: { '@id': AUTHOR_ID }, publisher: { '@id': PUBLISHER_ID }, license: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans', url: canonicalUrl, isPartOf: { '@id': WEBSITE_ID }, sameAs: REPOSITORY_URL, image: og.image, description: DEFAULT_DESCRIPTION, hasPart: chapterParts() }
       ] }
       : isAbout
         ? { '@context': 'https://schema.org', '@graph': [
@@ -543,6 +543,7 @@ export default defineConfig({
         { text: '轻量启动', link: '/lightweight-start' },
         { text: '高管执行摘要', link: '/executive-summary' },
         { text: '版本更新', link: '/updates' },
+        { text: '关于作者', link: '/about' },
         { text: '下载 PDF', link: '/download' }
       ] }
     ],

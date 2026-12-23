@@ -60,12 +60,12 @@ build.sh ──→ Pandoc --to=typst ──→ generated/*.typ
 
 ```bash
 ./book/build.sh                 # 一键构建全书 PDF
-typst watch book/main.typ       # 边改边看（手动）
+typst watch --root . book/main.typ  # 边改边看（手动）
 ```
 
 ## 输出
 
-- `dist/企业AI落地实战手册-v3.0.0.pdf` — 全书 PDF（约 375 页）
+- `dist/企业AI落地实战手册-v3.0.0.pdf` — 全书 PDF（约 441 页）；构建完成后自动同步到仓库根目录，供下载页与 GitHub Raw 链接使用
 - `dist/preview/page-{n}.png` — 逐页预览图
 
 ## 阶段路线

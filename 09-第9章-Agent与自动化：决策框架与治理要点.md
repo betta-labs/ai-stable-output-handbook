@@ -233,7 +233,7 @@ Agent 是一个在受控上下文、外部工具与状态之间进行有限编�
 
 决定不升级自主性，不等于不需要新能力。[第 10 章](10-第10章-能力专题：RAG、微调与多模态的适用判断.md) 说明何时才该引入检索、记忆、微调或多模态。
 
-**延伸资产：** [Agent 运行合约](17-附录A-可直接复用的清单与模板.md#asset-agent-contract) · [工具控制卡](17-附录A-可直接复用的清单与模板.md#asset-tool-control) · [阶段闸门](17-附录A-可直接复用的清单与模板.md#asset-stage-gate) · [Runbook](17-附录A-可直接复用的清单与模板.md#asset-runbook)。
+**延伸资产：** [Agent 运行合约](17-附录A-可直接复用的清单与模板.md#asset-agent-contract) · [工具控制卡](17-附录A-可直接复用的清单与模板.md#asset-tool-control) · [阶段闸门](17-附录A-可直接复用的清单与模板.md#asset-stage-gate) · [Runbook](17-附录A-可直接复用的清单与模板.md#asset-runbook)。 · [教学情景六：Text-to-SQL 与 Coding Agent](16-第16章-完整案例集.md#七、教学情景六-text-to-sql-取数辅助与-coding-agent-变更受控门禁-数据与工程场景-非实际运行记录)
 
 ## 参考资料
 

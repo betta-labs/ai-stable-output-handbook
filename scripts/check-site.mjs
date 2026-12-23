@@ -223,7 +223,7 @@ for (const file of await findHtmlFiles(DIST)) {
     if (file === 'handbook/agent-and-automation-governance.html' && article?.['@type'] !== 'TechArticle') {
       failures.push('Agent 治理章节应使用 TechArticle，而不是泛化为 Article。')
     }
-    if (article && (article.author?.['@id'] !== 'https://handbook.sanage.xyz/#author' || article.author?.url !== 'https://handbook.sanage.xyz/appendices/about-the-author')) {
+    if (article && (article.author?.['@id'] !== 'https://handbook.sanage.xyz/#author' || article.author?.url !== 'https://handbook.sanage.xyz/about')) {
       failures.push(`${file} 的文章作者未关联稳定的 Person 实体与作者页。`)
     }
     const howTo = graph.find((node) => node['@type'] === 'HowTo')

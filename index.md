@@ -1,11 +1,11 @@
 ---
 layout: page
-title: 企业 AI 落地实战手册｜从最小闭环到可复核、可接管的运行系统
-description: 《企业 AI 落地实战手册》帮助企业把 AI 从个人提效推进为可复核、可维护、可接管的稳定产出运行系统。从自诊断、最小闭环、上下文与工具治理，到 Agent 决策、评测与回退，提供可落地的框架与模板。
+title: 企业 AI 落地实战手册｜企业 AI 落地方法、Agent 与实施指南
+description: 《企业 AI 落地实战手册》：覆盖企业 AI 落地方法、AI 实施指南、Agent 落地、ROI 评测与安全合规，提供 16 章实战正文、55 个可复用模板与可复核的工作方法。
 head:
   - - meta
     - name: keywords
-      content: 企业AI落地, 企业AI实战手册, AI治理, Agent落地, 可复核工作流
+      content: 企业AI落地, 企业AI落地实战手册, 企业AI实施指南, 企业AI应用, Agent企业落地, AI治理, 可复核工作流
 titleTemplate: false
 pageClass: handbook-home
 outline: false
@@ -17,10 +17,10 @@ editLink: false
 <header class="publication-hero">
   <div class="publication-hero__main">
     <p class="publication-hero__eyebrow">SANAGE / FIELD GUIDE 01 · ENTERPRISE AI</p>
-    <h1>让 AI 真正进入<br>企业的<span>工作系统。</span></h1>
-    <p class="publication-hero__book">企业 AI 落地实战手册 <span>VERSION 3.0.0 · 2026</span></p>
+    <h1>企业 AI<br><span>落地实战</span>手册</h1>
+    <p class="publication-hero__book">让 AI 真正进入企业的工作系统 <span>VERSION 3.0.0 · 2026</span></p>
     <p class="publication-hero__lede">
-      从业务诊断、最小闭环，到评测、治理与稳定运行。帮助团队把一次成功的 AI 使用，变成可复核、可维护、可接管的工作能力。
+      从业务诊断、最小闭环，到 Agent 工作流、评测治理与稳定运行，帮助企业将 AI 从单次尝试转化为可复核、可维护、可接管的工作能力。
     </p>
     <div class="publication-hero__actions">
       <a class="button-primary" href="./start" data-analytics="handbook_cta_click">从问题开始 <span aria-hidden="true">&nbsp;→</span></a>
@@ -182,6 +182,7 @@ editLink: false
   <div class="home-colophon__links">
     <a href="./executive-summary">高管摘要</a>
     <a href="./download" data-analytics="handbook_pdf_click">下载 PDF</a>
+    <a href="./about">关于作者</a>
     <a href="./updates">版本更新</a>
     <a href="https://github.com/betta-labs/ai-stable-output-handbook" data-analytics="handbook_source_click">GitHub 真源 ↗</a>
   </div>
