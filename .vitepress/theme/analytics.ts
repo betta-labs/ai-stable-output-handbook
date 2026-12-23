@@ -32,7 +32,7 @@ function installClickTracking() {
       send(markedEvent, { link_text: label, link_url: link.href, page_path: window.location.pathname })
     } else if (link.closest('.VPNav')) {
       send('handbook_navigation_click', { link_text: label, link_url: link.href, page_path: window.location.pathname })
-    } else if (href.includes('github.com/betta-labs/ai-stable-output-handbook')) {
+    } else if (href.includes('github.com/betta-labs/enterprise-ai-handbook')) {
       send('handbook_outbound_click', { link_text: label, link_url: link.href, page_path: window.location.pathname })
     }
   }, { capture: true })

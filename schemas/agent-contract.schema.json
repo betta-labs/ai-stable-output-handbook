@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/agent-contract.schema.json",
+  "$id": "https://github.com/betta-labs/enterprise-ai-handbook/schemas/agent-contract.schema.json",
   "title": "Agent 运行合约机器可读记录",
   "description": "对应附录 A 第 12 节 Agent 运行合约模板；只约束结构与最小必填项，不表示自主等级或权限获得批准。",
   "type": "object",

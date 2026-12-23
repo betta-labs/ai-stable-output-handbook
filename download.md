@@ -13,8 +13,8 @@ editLink: false
 
 当前版本为 **v3.0.0**。PDF 适合离线阅读、内部研讨和发送给需要完整目录的人；如果需要查看最新修订、来源、事实卡或参与反馈，请优先访问 GitHub 仓库。
 
-- [下载《企业 AI 落地实战手册》v3.0.0 PDF](https://github.com/betta-labs/ai-stable-output-handbook/raw/refs/heads/main/%E4%BC%81%E4%B8%9AAI%E8%90%BD%E5%9C%B0%E5%AE%9E%E6%88%98%E6%89%8B%E5%86%8C-v3.0.0.pdf)
-- [访问 GitHub 仓库与版本记录](https://github.com/betta-labs/ai-stable-output-handbook)
+- [下载《企业 AI 落地实战手册》v3.0.0 PDF](https://github.com/betta-labs/enterprise-ai-handbook/raw/refs/heads/main/%E4%BC%81%E4%B8%9AAI%E8%90%BD%E5%9C%B0%E5%AE%9E%E6%88%98%E6%89%8B%E5%86%8C-v3.0.0.pdf)
+- [访问 GitHub 仓库与版本记录](https://github.com/betta-labs/enterprise-ai-handbook)
 
 ## 引用与使用
 
@@ -22,4 +22,4 @@ editLink: false
 
 建议引用格式：
 
-> Jace. 《企业 AI 落地实战手册》v3.0.0. betta-labs, 2026. https://github.com/betta-labs/ai-stable-output-handbook
+> Jace. 《企业 AI 落地实战手册》v3.0.0. betta-labs, 2026. https://github.com/betta-labs/enterprise-ai-handbook

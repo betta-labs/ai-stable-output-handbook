@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE_URL = 'https://handbook.sanage.xyz'
 const WEBSITE_ID = `${SITE_URL}/#website`
 const BOOK_ID = `${SITE_URL}/#book`
-const REPOSITORY_URL = 'https://github.com/betta-labs/ai-stable-output-handbook'
+const REPOSITORY_URL = 'https://github.com/betta-labs/enterprise-ai-handbook'
 const DEFAULT_DESCRIPTION = '《企业 AI 落地实战手册》面向业务、交付、治理与工程团队，提供企业 AI 落地方法、实施指南，以及从最小闭环、上下文工程、Agent 治理、评测体系到合规回退的可复用方法与模板。'
 const requestedBase = process.env.VITEPRESS_BASE ?? '/'
 const BASE = (() => {

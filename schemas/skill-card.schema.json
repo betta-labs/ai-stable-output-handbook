@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/skill-card.schema.json",
+  "$id": "https://github.com/betta-labs/enterprise-ai-handbook/schemas/skill-card.schema.json",
   "title": "Skill 卡机器可读头信息（SKILL.md Frontmatter）",
   "description": "对应附录 A 第 11 节 Skill 卡模板。只约束结构与最小必填项，不替代人工验证、权限与业务判断。",
   "type": "object",

@@ -133,7 +133,7 @@ for (const required of [
   'URL: https://handbook.sanage.xyz/handbook/preface',
   'URL: https://handbook.sanage.xyz/appendices/reusable-checklists-and-templates',
   'URL: https://handbook.sanage.xyz/learn/enterprise-ai/implementation',
-  'https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/agent-contract.schema.json'
+  'https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/agent-contract.schema.json'
 ]) {
   if (!llmsFull.includes(required)) failures.push(`llms-full.txt 缺少核心正文或契约链接：${required}`)
 }

@@ -184,7 +184,7 @@ editLink: false
     <a href="./download" data-analytics="handbook_pdf_click">下载 PDF</a>
     <a href="./about">关于作者</a>
     <a href="./updates">版本更新</a>
-    <a href="https://github.com/betta-labs/ai-stable-output-handbook" data-analytics="handbook_source_click">GitHub 真源 ↗</a>
+    <a href="https://github.com/betta-labs/enterprise-ai-handbook" data-analytics="handbook_source_click">GitHub 真源 ↗</a>
   </div>
 </div>
 

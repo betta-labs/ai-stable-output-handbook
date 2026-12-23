@@ -4,7 +4,7 @@
 
 面向业务、交付、治理与工程团队的开源实战手册，讨论如何在明确的业务边界、人工责任和风险控制下，把 AI 从个人提效推进为稳定产出。
 
-[在线阅读](https://handbook.sanage.xyz/) · [下载 PDF](https://handbook.sanage.xyz/download) · [更新与版本说明](https://handbook.sanage.xyz/updates) · [GitHub 仓库](https://github.com/betta-labs/ai-stable-output-handbook)
+[在线阅读](https://handbook.sanage.xyz/) · [下载 PDF](https://handbook.sanage.xyz/download) · [更新与版本说明](https://handbook.sanage.xyz/updates) · [GitHub 仓库](https://github.com/betta-labs/enterprise-ai-handbook)
 
 **工作版本**：v3.0.0 · **许可**：CC BY-NC 4.0
 

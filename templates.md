@@ -148,21 +148,21 @@ L0 只判断"能不能进第一轮设计"。真正开始受控测试时，再按
 
 ## 机器可读契约：模板、schema 与样例
 
-适合进入代码仓或受控编排平台的四个模板另有 JSON Schema 与可校验样例，位于仓库 `schemas/` 目录（[查看说明](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/README.md)）。先在附录 A 按模板填写，再把字段同步为 schema 记录；样例通过 schema 只证明结构齐全，不代替验证、审批与回退。第 11 节 Skill 样例的 `output_schema` 对应下表的输出契约，附录 A 内嵌示例与本目录文件由内容门禁比对。
+适合进入代码仓或受控编排平台的四个模板另有 JSON Schema 与可校验样例，位于仓库 `schemas/` 目录（[查看说明](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/README.md)）。先在附录 A 按模板填写，再把字段同步为 schema 记录；样例通过 schema 只证明结构齐全，不代替验证、审批与回退。第 11 节 Skill 样例的 `output_schema` 对应下表的输出契约，附录 A 内嵌示例与本目录文件由内容门禁比对。
 
 <!-- schema-index:start -->
 | 模板 | 机器可读 schema | 可校验样例 | 说明 |
 | --- | --- | --- | --- |
-| [第 11 节 Skill 卡模板](./17-附录A-可直接复用的清单与模板.md#asset-skill-card) | [skill-card.schema.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/skill-card.schema.json) | [skill-card.weekly-meeting.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/examples/skill-card.weekly-meeting.json) | SKILL.md 头信息与输入输出／验证／回退字段；样例对应 UC-PROD-001 周会纪要 |
-| [第 12 节 Agent 运行合约模板](./17-附录A-可直接复用的清单与模板.md#asset-agent-contract) | [agent-contract.schema.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/agent-contract.schema.json) | [agent-contract.ticket-investigation.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/examples/agent-contract.ticket-investigation.json) | 自主等级、Skill、工具白名单、状态、预算与接管；样例为 L3 只读工单调查 |
-| [第 26 节 通用工作流合约](./17-附录A-可直接复用的清单与模板.md#asset-workflow-contract) | [workflow-contract.schema.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/workflow-contract.schema.json) | [workflow-contract.weekly-meeting.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/examples/workflow-contract.weekly-meeting.json) | 步骤、人工控制点、验证、回退与指标；样例与第 16 章教学情景一一致 |
-| [第 29 节 Golden Set 与评测集模板](./17-附录A-可直接复用的清单与模板.md#asset-golden-set) | [golden-set.schema.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/golden-set.schema.json) | [golden-set.customer-reply.jsonl](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/examples/golden-set.customer-reply.jsonl) | JSONL 每行一条脱敏样本，逐行校验正常、边界、历史失败与转人工分类 |
+| [第 11 节 Skill 卡模板](./17-附录A-可直接复用的清单与模板.md#asset-skill-card) | [skill-card.schema.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/skill-card.schema.json) | [skill-card.weekly-meeting.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/examples/skill-card.weekly-meeting.json) | SKILL.md 头信息与输入输出／验证／回退字段；样例对应 UC-PROD-001 周会纪要 |
+| [第 12 节 Agent 运行合约模板](./17-附录A-可直接复用的清单与模板.md#asset-agent-contract) | [agent-contract.schema.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/agent-contract.schema.json) | [agent-contract.ticket-investigation.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/examples/agent-contract.ticket-investigation.json) | 自主等级、Skill、工具白名单、状态、预算与接管；样例为 L3 只读工单调查 |
+| [第 26 节 通用工作流合约](./17-附录A-可直接复用的清单与模板.md#asset-workflow-contract) | [workflow-contract.schema.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/workflow-contract.schema.json) | [workflow-contract.weekly-meeting.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/examples/workflow-contract.weekly-meeting.json) | 步骤、人工控制点、验证、回退与指标；样例与第 16 章教学情景一一致 |
+| [第 29 节 Golden Set 与评测集模板](./17-附录A-可直接复用的清单与模板.md#asset-golden-set) | [golden-set.schema.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/golden-set.schema.json) | [golden-set.customer-reply.jsonl](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/examples/golden-set.customer-reply.jsonl) | JSONL 每行一条脱敏样本，逐行校验正常、边界、历史失败与转人工分类 |
 <!-- schema-index:end -->
 
 <!-- schema-output:start -->
 | 输出 schema | 可校验样例 | 说明 |
 | --- | --- | --- |
-| [meeting-minutes-output.schema.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/meeting-minutes-output.schema.json) | [meeting-minutes-output.weekly-meeting.json](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/examples/meeting-minutes-output.weekly-meeting.json) | 第 11 节 Skill 样例的 output_schema；与附录 A 内嵌的 JSON 示例保持一致 |
+| [meeting-minutes-output.schema.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/meeting-minutes-output.schema.json) | [meeting-minutes-output.weekly-meeting.json](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/examples/meeting-minutes-output.weekly-meeting.json) | 第 11 节 Skill 样例的 output_schema；与附录 A 内嵌的 JSON 示例保持一致 |
 <!-- schema-output:end -->
 
 ## 模板如何维护

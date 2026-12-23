@@ -6,13 +6,13 @@
 
 **Jace**，betta-labs 维护者，《企业 AI 落地实战手册》作者。长期关注企业 AI 落地、Agent 治理、评测体系与人机协作，致力于把认知校准、工作流设计、评测与治理方法转化为可执行的实践。
 
-作者在本项目中的公开身份与持续更新记录，可通过 [GitHub 仓库](https://github.com/betta-labs/ai-stable-output-handbook) 与仓库提交历史核验。本页只陈述可公开核验的信息，不以外在头衔或未经核验的履历作为可信度依据。
+作者在本项目中的公开身份与持续更新记录，可通过 [GitHub 仓库](https://github.com/betta-labs/enterprise-ai-handbook) 与仓库提交历史核验。本页只陈述可公开核验的信息，不以外在头衔或未经核验的履历作为可信度依据。
 
 ## 技术与工程背景
 
 作者的工作方法偏向工程化：把模糊的“用 AI 提效”拆解为任务定义、输入输出契约、验证清单、人工接管与回退路径，并尽量把这些内容沉淀为可检查、可复用的资产。
 
-本手册中的工作流合约、Agent 运行合约、[JSON Schema 契约](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/schemas/README.md)、Golden Set 回归样例与[读者验证包](https://github.com/betta-labs/ai-stable-output-handbook/blob/main/validation/README.md)，均以开源文件形式维护，可直接查看、校验和复用。这些工程资产与正文方法相互对应，也是本书区别于一般观点合集的主要特征。
+本手册中的工作流合约、Agent 运行合约、[JSON Schema 契约](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/schemas/README.md)、Golden Set 回归样例与[读者验证包](https://github.com/betta-labs/enterprise-ai-handbook/blob/main/validation/README.md)，均以开源文件形式维护，可直接查看、校验和复用。这些工程资产与正文方法相互对应，也是本书区别于一般观点合集的主要特征。
 
 ## 为什么写这本手册
 
@@ -34,7 +34,7 @@
 ## 内容如何维护
 
 - 当前工作版本：v3.0.0（2026 年 11 月）；
-- 网站（[handbook.sanage.xyz](https://handbook.sanage.xyz/)）只提供阅读层，[GitHub 仓库](https://github.com/betta-labs/ai-stable-output-handbook)是版本、来源、事实卡和协作反馈的唯一真源；
+- 网站（[handbook.sanage.xyz](https://handbook.sanage.xyz/)）只提供阅读层，[GitHub 仓库](https://github.com/betta-labs/enterprise-ai-handbook)是版本、来源、事实卡和协作反馈的唯一真源；
 - 版本变化与读者可感知的修订记录在[更新与版本说明](./updates.md)；
 - 模型能力、工具功能、案例披露和组织实践都会变化，因此具体事实以来源、日期和事实卡为准，方法章节提供的是可被挑战和更新的判断框架；
 - 后续版本将根据已验证的实践记录、读者反馈与动态事实复核结果迭代。
@@ -51,14 +51,14 @@
 如需引用本书内容，建议注明：
 
 ```text
-Jace.《企业 AI 落地实战手册》v3.0.0. betta-labs/ai-stable-output-handbook. 2026 年 11 月.
+Jace.《企业 AI 落地实战手册》v3.0.0. betta-labs/enterprise-ai-handbook. 2026 年 11 月.
 ```
 
 内容采用 [CC BY-NC 4.0（署名—非商业性使用 4.0 国际）](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)许可。商业用途（包括出版、培训课程改编、付费内容）须事先获得授权。
 
 欢迎通过以下方式提交可复核的修订建议或交流实践：
 
-- 在 [GitHub 仓库](https://github.com/betta-labs/ai-stable-output-handbook)提交 Issue 或 Pull Request；
+- 在 [GitHub 仓库](https://github.com/betta-labs/enterprise-ai-handbook)提交 Issue 或 Pull Request；
 - 邮箱：jacejacejia@gmail.com；
 - 微信：jace_here。
 

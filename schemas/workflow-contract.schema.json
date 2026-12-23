@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/workflow-contract.schema.json",
+  "$id": "https://github.com/betta-labs/enterprise-ai-handbook/schemas/workflow-contract.schema.json",
   "title": "工作流合约（Workflow Contract）机器可读记录",
   "description": "对应附录 A 第 26 节工作流合约模板；用于把步骤、控制点、验证与回退写成可校验的结构。",
   "type": "object",

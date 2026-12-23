@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/betta-labs/ai-stable-output-handbook/schemas/golden-set.schema.json",
+  "$id": "https://github.com/betta-labs/enterprise-ai-handbook/schemas/golden-set.schema.json",
   "title": "Golden Set 单行样本（JSONL，每行一条）",
   "description": "对应附录 A 第 29 节 Golden Set 与评测集模板；同一 schema 校验 JSONL 文件中的每一条样本。",
   "type": "object",

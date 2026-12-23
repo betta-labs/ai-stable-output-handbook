@@ -2,7 +2,7 @@
 // templates.md 与 schemas/README.md 中的映射表由 scripts/apply-schema-index.mjs 生成；
 // 修改后运行 `pnpm schemas:index`，内容门禁会比对两处是否与本文件一致。
 
-export const REPO_BLOB_BASE = 'https://github.com/betta-labs/ai-stable-output-handbook/blob/main/'
+export const REPO_BLOB_BASE = 'https://github.com/betta-labs/enterprise-ai-handbook/blob/main/'
 
 export const APPENDIX_FILE = '17-附录A-可直接复用的清单与模板.md'
 

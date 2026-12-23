@@ -1,5 +1,5 @@
 {
-  "name": "enterprise-ai-stable-output-handbook",
+  "name": "enterprise-ai-handbook",
   "version": "3.0.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "generate:geo": "node scripts/generate-geo.mjs",
     "generate:og": "node scripts/generate-og.mjs",
     "verify": "pnpm lint:content && pnpm lint:schemas && pnpm lint:validation && pnpm docs:build && pnpm test:site",
-    "verify:project-pages": "pnpm lint:content && VITEPRESS_BASE=/ai-stable-output-handbook/ pnpm docs:build && VITEPRESS_EXPECTED_BASE=/ai-stable-output-handbook/ pnpm test:site"
+    "verify:project-pages": "pnpm lint:content && VITEPRESS_BASE=/enterprise-ai-handbook/ pnpm docs:build && VITEPRESS_EXPECTED_BASE=/enterprise-ai-handbook/ pnpm test:site"
   },
   "engines": {
     "node": ">=20.19.0"
