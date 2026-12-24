@@ -34,28 +34,6 @@
 
 如果团队人少、预算有限，或你正被“老板要求上 AI”“员工不用”“账算不清”这类问题困扰，可先[按六类焦虑分流](start.md)，或直接进入[轻量启动](lightweight-start.md)判断第一个高频场景是否值得继续。
 
-## 本地开发
-
-需要 Node.js ≥ 20.19 与 pnpm 10。
-
-```bash
-corepack enable
-pnpm install
-pnpm docs:dev
-```
-
-常用命令：
-
-| 命令 | 用途 |
-| --- | --- |
-| `pnpm verify` | 运行内容、Schema、验证包、构建与站点校验 |
-| `pnpm lint:content` | 检查 Markdown 链接与内容规则 |
-| `pnpm lint:schemas` | 校验 JSON Schema、样例与附录 A 的一致性 |
-| `pnpm lint:validation` | 检查读者验证包完整性 |
-| `pnpm generate:og` | 重新生成分组社交分享图 |
-
-站点使用 VitePress 直接渲染仓库 Markdown，页面路由、标题与摘要集中在 `.vitepress/page-meta.ts`，SEO/GEO 产物在构建时生成。推送到 `main` 后由 GitHub Actions 自动部署到 GitHub Pages；部署配置见 [`.github/workflows/deploy-docs.yml`](.github/workflows/deploy-docs.yml)。
-
 ## 仓库结构
 
 ```text
