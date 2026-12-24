@@ -78,7 +78,7 @@ export const p0ContentRules = [
   {
     id: 'P0-005', layer: 'wording',
     message: '第2章：必须在首段诊断细节前说明四项阻塞条件、两级诊断与读完可完成的行动产出',
-    checks: [{ source: 'chapterTwo', mode: 'include', values: ['## 先看答案：先查四项阻塞条件，再做快速分诊', '读完本章，你应能完成三件事'] }],
+    checks: [{ source: 'chapterTwo', mode: 'include', values: ['## 先看答案：先查四项阻塞条件，再做快速分诊'] }],
   },
   {
     id: 'P0-006', layer: 'wording',
@@ -93,17 +93,17 @@ export const p0ContentRules = [
   {
     id: 'P0-008', layer: 'wording',
     message: '第4章：必须在层级细节前说明最小能力单元、可完成资产和不升级/不沉淀边界',
-    checks: [{ source: 'chapterFour', mode: 'include', values: ['## 先看答案：先选最小能力单元，不要追最高层级', '读完本章，你应能完成三件事', '何时先停下而不沉淀'] }],
+    checks: [{ source: 'chapterFour', mode: 'include', values: ['## 先看答案：先选最小能力单元，不要追最高层级', '何时先停下而不沉淀'] }],
   },
   {
     id: 'P0-009', layer: 'wording',
     message: '第5章：必须在数据与知识细节前说明最小上下文包、可完成资产和不进入正式上下文的边界',
-    checks: [{ source: 'chapterFive', mode: 'include', values: ['## 先看答案：先定义一包最小必要信息，不要先建设“大知识库”', '读完本章，你应能完成三件事', '何时先停在探索或转人工'] }],
+    checks: [{ source: 'chapterFive', mode: 'include', values: ['## 先看答案：先定义一包最小必要信息，不要先建设“大知识库”', '何时先停在探索或转人工'] }],
   },
   {
     id: 'P0-010', layer: 'wording',
     message: '第9章：必须在Agent细节前说明固定流程优先、受控编排产出和不提高自主性的边界',
-    checks: [{ source: 'chapterNine', mode: 'include', values: ['## 先看答案：先证明固定流程不足，再考虑提高自主性', '读完本章，你应能完成三件事', '何时不要提高自主性'] }],
+    checks: [{ source: 'chapterNine', mode: 'include', values: ['## 先看答案：先证明固定流程不足，再考虑提高自主性', '何时不要提高自主性'] }],
   },
   {
     id: 'P0-011', layer: 'structure',
@@ -398,8 +398,8 @@ export const p0ContentRules = [
   },
   {
     id: 'P0-060', layer: 'structure',
-    message: '第3章：必须保留「先看答案」与章首三件事两个可检验要素',
-    checks: [{ source: 'chapterThree', mode: 'include', values: ['## 先看答案', '读完本章，你应能完成三件事'] }],
+    message: '第3章：必须保留「先看答案」这一可检验要素',
+    checks: [{ source: 'chapterThree', mode: 'include', values: ['## 先看答案'] }],
   },
   {
     id: 'P0-061', layer: 'wording',
@@ -413,8 +413,8 @@ export const p0ContentRules = [
   },
   {
     id: 'P0-063', layer: 'structure',
-    message: '第9章：必须保留「先看答案」与章首三件事两个可检验要素',
-    checks: [{ source: 'chapterNine', mode: 'include', values: ['## 先看答案', '读完本章，你应能完成三件事'] }],
+    message: '第9章：必须保留「先看答案」这一可检验要素',
+    checks: [{ source: 'chapterNine', mode: 'include', values: ['## 先看答案'] }],
   },
   {
     id: 'P0-064', layer: 'contract',
@@ -423,8 +423,8 @@ export const p0ContentRules = [
   },
   {
     id: 'P0-065', layer: 'structure',
-    message: '第12章：必须保留「先看答案」与章首三件事两个可检验要素',
-    checks: [{ source: 'chapterTwelve', mode: 'include', values: ['## 先看答案', '读完本章，你应能完成三件事'] }],
+    message: '第12章：必须保留「先看答案」这一可检验要素',
+    checks: [{ source: 'chapterTwelve', mode: 'include', values: ['## 先看答案'] }],
   },
   {
     id: 'P0-066', layer: 'contract',

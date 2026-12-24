@@ -62,32 +62,32 @@ const handbookSidebar: DefaultTheme.SidebarItem[] = [
   ] },
   { text: '第一部分：认知与诊断', collapsed: false, items: [
     { text: '开篇：企业 AI 战略与业务对齐', link: '/handbook/ai-strategy-and-alignment' },
-    { text: '第 1 章：为什么难以稳定产出', link: '/handbook/why-ai-output-is-unstable' },
-    { text: '第 2 章：自诊断', link: '/handbook/diagnose-your-constraint' },
-    { text: '第 3 章：认知校准', link: '/handbook/calibrate-ai-capabilities' }
+    { text: '第 1 章：企业 AI 为什么难以稳定产出', link: '/handbook/why-ai-output-is-unstable' },
+    { text: '第 2 章：自诊断：定位你的真实问题', link: '/handbook/diagnose-your-constraint' },
+    { text: '第 3 章：认知校准：AI 的真实能力边界', link: '/handbook/calibrate-ai-capabilities' }
   ] },
   { text: '第二部分：方法与基础', collapsed: true, items: [
-    { text: '第 4 章：可复现工作流', link: '/handbook/from-generation-to-reproducible-workflows' },
-    { text: '第 5 章：数据、知识与上下文', link: '/handbook/data-knowledge-and-context' }
+    { text: '第 4 章：从单次生成到可复现工作流', link: '/handbook/from-generation-to-reproducible-workflows' },
+    { text: '第 5 章：数据、知识与上下文：稳定产出与 Agent 协作的运行底座', link: '/handbook/data-knowledge-and-context' }
   ] },
   { text: '第三部分：执行与落地', collapsed: true, items: [
-    { text: '第 6 章：最小闭环设计', link: '/handbook/design-a-minimum-closed-loop' },
-    { text: '第 7 章：日常人机协作', link: '/handbook/daily-human-ai-collaboration' },
-    { text: '第 8 章：扩展与优先级', link: '/handbook/scale-use-cases-with-priority' }
+    { text: '第 6 章：场景落地：最小闭环设计', link: '/handbook/design-a-minimum-closed-loop' },
+    { text: '第 7 章：员工工作方法：人机协作的日常实践', link: '/handbook/daily-human-ai-collaboration' },
+    { text: '第 8 章：从 1 到 N：多场景扩展与优先级管理', link: '/handbook/scale-use-cases-with-priority' }
   ] },
   { text: '第四部分：进阶决策', collapsed: true, items: [
-    { text: '第 9 章：Agent 与自动化治理', link: '/handbook/agent-and-automation-governance' },
-    { text: '第 10 章：RAG、微调与多模态', link: '/handbook/rag-finetuning-and-multimodal' }
+    { text: '第 9 章：Agent 与自动化：决策框架与治理要点', link: '/handbook/agent-and-automation-governance' },
+    { text: '第 10 章：能力专题：RAG、Agentic retrieval、记忆、微调与多模态的适用判断', link: '/handbook/rag-finetuning-and-multimodal' }
   ] },
   { text: '第五部分：度量与治理', collapsed: true, items: [
-    { text: '第 11 章：价值与评测', link: '/handbook/value-and-evaluation' },
-    { text: '第 12 章：治理与组织协同', link: '/handbook/governance-and-organization' },
-    { text: '第 13 章：人机协同与组织生产', link: '/handbook/human-ai-collaboration-and-work' },
-    { text: '第 14 章：依赖与韧性', link: '/handbook/ai-dependency-and-resilience' },
-    { text: '第 15 章：安全与合规', link: '/handbook/security-and-compliance' }
+    { text: '第 11 章：价值评估与评测体系：如何算清 AI 的账', link: '/handbook/value-and-evaluation' },
+    { text: '第 12 章：让结果长期可靠：评测、治理与组织协同', link: '/handbook/governance-and-organization' },
+    { text: '第 13 章：人机协同与组织生产方式：从对话辅助到目标受托', link: '/handbook/human-ai-collaboration-and-work' },
+    { text: '第 14 章：AI 依赖、韧性与运营准备度', link: '/handbook/ai-dependency-and-resilience' },
+    { text: '第 15 章：安全与合规：企业 AI 不可回避的问题', link: '/handbook/security-and-compliance' }
   ] },
   { text: '第六部分：案例与收束', collapsed: true, items: [
-    { text: '第 16 章：公开案例与教学情景', link: '/handbook/public-cases-and-teaching-scenarios' },
+    { text: '第 16 章：公开案例、教学情景与完整案例集', link: '/handbook/public-cases-and-teaching-scenarios' },
     { text: '后记：从个人提效到企业级稳定产出', link: '/handbook/afterword' }
   ] },
   { text: '附录与方法资产', collapsed: true, items: [
@@ -144,7 +144,7 @@ const sidebar: DefaultTheme.Sidebar = {
       { text: 'OpenAI 企业案例', link: '/cases/openai-enterprise' }, { text: 'Anthropic 企业实践', link: '/cases/anthropic-enterprise' }
     ] },
     { text: '关联资产', items: [
-      { text: '第 16 章：完整案例集', link: '/handbook/public-cases-and-teaching-scenarios' },
+      { text: '第 16 章：公开案例、教学情景与完整案例集', link: '/handbook/public-cases-and-teaching-scenarios' },
       { text: 'P2 试点证据包', link: '/evidence/pilot-evidence-pack' },
       { text: '模型与工具事实卡登记册', link: '/facts/model-and-tool-fact-register' }
     ] }

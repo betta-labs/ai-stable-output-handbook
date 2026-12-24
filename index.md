@@ -26,11 +26,8 @@ editLink: false
     <div class="publication-hero__actions">
       <a class="button-primary" href="./start" data-analytics="handbook_cta_click">从问题开始 <span aria-hidden="true">&nbsp;→</span></a>
       <a class="button-secondary" href="./handbook/preface">阅读完整手册 <span aria-hidden="true">↗</span></a>
-      <a class="button-tertiary" href="./download" data-analytics="handbook_pdf_click">下载 PDF</a>
+      <a class="button-tertiary" href="./templates">拿模板</a>
     </div>
-    <p class="publication-hero__quick">
-      只想先跑通一个场景？<a href="./lightweight-start">轻量启动</a> · <a href="./quickstart">角色化快速开始</a> · <a href="./executive-summary">高管摘要</a>
-    </p>
   </div>
   <aside class="publication-hero__aside" aria-label="手册使用原则">
     <ol class="publication-hero__principles">
@@ -95,52 +92,52 @@ editLink: false
         <h3>定位真实约束</h3>
         <ul>
           <li><a href="./handbook/ai-strategy-and-alignment">开篇：企业 AI 战略与业务对齐</a></li>
-          <li><a href="./handbook/why-ai-output-is-unstable">第 1 章：为什么难以稳定产出</a></li>
-          <li><a href="./handbook/diagnose-your-constraint">第 2 章：自诊断与行动路由</a></li>
-          <li><a href="./handbook/calibrate-ai-capabilities">第 3 章：认知校准与能力边界</a></li>
+          <li><a href="./handbook/why-ai-output-is-unstable">第 1 章：企业 AI 为什么难以稳定产出</a></li>
+          <li><a href="./handbook/diagnose-your-constraint">第 2 章：自诊断：定位你的真实问题</a></li>
+          <li><a href="./handbook/calibrate-ai-capabilities">第 3 章：认知校准：AI 的真实能力边界</a></li>
         </ul>
       </div>
       <div class="atlas-part">
         <div class="atlas-part__meta"><p class="atlas-part__tag">PART II · 方法与基础</p><span class="atlas-part__count">04—05</span></div>
         <h3>固化可复现底座</h3>
         <ul>
-          <li><a href="./handbook/from-generation-to-reproducible-workflows">第 4 章：从生成到可复现工作流</a></li>
-          <li><a href="./handbook/data-knowledge-and-context">第 5 章：数据、知识与上下文工程</a></li>
+          <li><a href="./handbook/from-generation-to-reproducible-workflows">第 4 章：从单次生成到可复现工作流</a></li>
+          <li><a href="./handbook/data-knowledge-and-context">第 5 章：数据、知识与上下文：稳定产出与 Agent 协作的运行底座</a></li>
         </ul>
       </div>
       <div class="atlas-part">
         <div class="atlas-part__meta"><p class="atlas-part__tag">PART III · 执行与落地</p><span class="atlas-part__count">06—08</span></div>
         <h3>跑通并扩展闭环</h3>
         <ul>
-          <li><a href="./handbook/design-a-minimum-closed-loop">第 6 章：最小闭环与双轨设计</a></li>
-          <li><a href="./handbook/daily-human-ai-collaboration">第 7 章：员工工作方法与暂停话术</a></li>
-          <li><a href="./handbook/scale-use-cases-with-priority">第 8 章：从 1 到 N 与共享基建</a></li>
+          <li><a href="./handbook/design-a-minimum-closed-loop">第 6 章：场景落地：最小闭环设计</a></li>
+          <li><a href="./handbook/daily-human-ai-collaboration">第 7 章：员工工作方法：人机协作的日常实践</a></li>
+          <li><a href="./handbook/scale-use-cases-with-priority">第 8 章：从 1 到 N：多场景扩展与优先级管理</a></li>
         </ul>
       </div>
       <div class="atlas-part">
         <div class="atlas-part__meta"><p class="atlas-part__tag">PART IV · 进阶决策</p><span class="atlas-part__count">09—10</span></div>
         <h3>控制自主性与复杂度</h3>
         <ul>
-          <li><a href="./handbook/agent-and-automation-governance">第 9 章：Agent 决策与运行治理</a></li>
-          <li><a href="./handbook/rag-finetuning-and-multimodal">第 10 章：RAG、微调与多模态</a></li>
+          <li><a href="./handbook/agent-and-automation-governance">第 9 章：Agent 与自动化：决策框架与治理要点</a></li>
+          <li><a href="./handbook/rag-finetuning-and-multimodal">第 10 章：能力专题：RAG、Agentic retrieval、记忆、微调与多模态的适用判断</a></li>
         </ul>
       </div>
       <div class="atlas-part">
         <div class="atlas-part__meta"><p class="atlas-part__tag">PART V · 度量与治理</p><span class="atlas-part__count">11—15</span></div>
         <h3>算清价值，保持可接管</h3>
         <ul>
-          <li><a href="./handbook/value-and-evaluation">第 11 章：ROI 核算与评测体系</a></li>
-          <li><a href="./handbook/governance-and-organization">第 12 章：组织协同与接棒交付</a></li>
-          <li><a href="./handbook/human-ai-collaboration-and-work">第 13 章：人机协同与目标契约</a></li>
-          <li><a href="./handbook/ai-dependency-and-resilience">第 14 章：AI 依赖与组织韧性</a></li>
-          <li><a href="./handbook/security-and-compliance">第 15 章：安全边界与合规</a></li>
+          <li><a href="./handbook/value-and-evaluation">第 11 章：价值评估与评测体系：如何算清 AI 的账</a></li>
+          <li><a href="./handbook/governance-and-organization">第 12 章：让结果长期可靠：评测、治理与组织协同</a></li>
+          <li><a href="./handbook/human-ai-collaboration-and-work">第 13 章：人机协同与组织生产方式：从对话辅助到目标受托</a></li>
+          <li><a href="./handbook/ai-dependency-and-resilience">第 14 章：AI 依赖、韧性与运营准备度</a></li>
+          <li><a href="./handbook/security-and-compliance">第 15 章：安全与合规：企业 AI 不可回避的问题</a></li>
         </ul>
       </div>
       <div class="atlas-part">
         <div class="atlas-part__meta"><p class="atlas-part__tag">PART VI · 案例与资产</p><span class="atlas-part__count">16 + A—G</span></div>
         <h3>核对证据，直接取用</h3>
         <ul>
-          <li><a href="./handbook/public-cases-and-teaching-scenarios">第 16 章：公开案例与教学情景</a></li>
+          <li><a href="./handbook/public-cases-and-teaching-scenarios">第 16 章：公开案例、教学情景与完整案例集</a></li>
           <li><a href="./appendices/reusable-checklists-and-templates">附录 A：55 节模板与机器可读契约</a></li>
           <li><a href="./appendices/metrics-and-evaluation">附录 B–C：指标口径与工具核验</a></li>
           <li><a href="./appendices/ai-failure-casebook">附录 D–G：来源、术语与失败库</a></li>
@@ -192,59 +189,3 @@ editLink: false
     <a href="https://github.com/betta-labs/enterprise-ai-handbook" data-analytics="handbook_source_click">开源仓库与版本记录 ↗</a>
   </div>
 </div>
-
-<section class="archive-section" aria-label="六类内容职责">
-  <div class="archive-section__header">
-    <div>
-      <p class="archive-panel__label">SITE INDEX / CONTENT RESPONSIBILITIES</p>
-      <h2 class="archive-section__title">选择适合你的阅读方式</h2>
-    </div>
-    <a class="archive-section__more" href="./start">默认入口：从问题开始 →</a>
-  </div>
-</section>
-
-全站内容分六区。完整方法在正文，模板帮你执行，案例帮你核对；其余各区只负责分流、重组、取用和核对，不另建方法。
-
-<table class="zone-map">
-  <thead>
-    <tr><th>区域</th><th>它负责什么</th><th>什么时候用</th><th>入口</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td data-label="区域"><strong>主手册</strong></td>
-      <td data-label="它负责什么">开篇 + 16 章正文 + 7 附录；判断框架、标准资产与完整定义</td>
-      <td data-label="什么时候用">要理解一个方法、做阶段决策、查术语的权威含义</td>
-      <td data-label="入口"><a href="/handbook/preface">从自序顺序阅读</a> · 上方六部分地图</td>
-    </tr>
-    <tr>
-      <td data-label="区域"><strong>阅读导航</strong></td>
-      <td data-label="它负责什么">按当前问题、角色和团队规模分流</td>
-      <td data-label="什么时候用">还不知道该读哪一章</td>
-      <td data-label="入口"><a href="/start">从问题开始</a>（默认）· <a href="/lightweight-start">轻量启动</a> · <a href="/quickstart">角色化快速开始</a> · <a href="/executive-summary">高管摘要</a></td>
-    </tr>
-    <tr>
-      <td data-label="区域"><strong>专题指南</strong></td>
-      <td data-label="它负责什么">把正文结论按问题领域重组，便于快查</td>
-      <td data-label="什么时候用">只想解决一个具体问题：ROI、Agent、输出质量</td>
-      <td data-label="入口"><a href="/learn/enterprise-ai/">三大专题</a></td>
-    </tr>
-    <tr>
-      <td data-label="区域"><strong>执行资产</strong></td>
-      <td data-label="它负责什么">模板总览、附录 A–G、机器可读契约</td>
-      <td data-label="什么时候用">要动手填表、写合约、做评测</td>
-      <td data-label="入口"><a href="/templates">模板与 L0 资产</a></td>
-    </tr>
-    <tr>
-      <td data-label="区域"><strong>案例与证据</strong></td>
-      <td data-label="它负责什么">公开案例、教学情景、P2 试点证据、动态事实卡</td>
-      <td data-label="什么时候用">要判断某个结论由什么证据支持</td>
-      <td data-label="入口"><a href="/cases/">案例与证据</a></td>
-    </tr>
-    <tr>
-      <td data-label="区域"><strong>版本与维护</strong></td>
-      <td data-label="它负责什么">更新日志、来源登记、维护责任与反馈入口</td>
-      <td data-label="什么时候用">要确认信息是否仍然有效、如何提交修订</td>
-      <td data-label="入口"><a href="/updates">更新与版本说明</a></td>
-    </tr>
-  </tbody>
-</table>
