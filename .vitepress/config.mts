@@ -461,7 +461,7 @@ export default defineConfig({
               url: `${canonicalUrl}#${slugifyHeading(term.name)}`
             }))
           }] : []),
-          ...(source === APPENDIX_A_SOURCE || source === 'templates.md' ? [{
+          ...(source === APPENDIX_A_SOURCE || source === 'site/templates.md' ? [{
             '@type': 'ItemList',
             '@id': `${SITE_URL}${APPENDIX_A_ROUTE}#templates`,
             name: '附录 A：55 节可直接复用的清单与模板索引',

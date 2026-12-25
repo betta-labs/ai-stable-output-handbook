@@ -494,7 +494,7 @@ export const TEMPLATE_META = [
     fields: '验收编号、范围与时间、五类证据（业务、使用、质量、风险、回退）、结论',
     owner: '业务 Owner 验收，交付负责人提交证据',
     done: '五类证据齐全，结论明确；未过项有修复或暂停安排',
-    example: '无独立已填写示例；证据包示例见 evidence/',
+    example: '无独立已填写示例；证据包示例见 materials/evidence/',
     maintain: '业务 Owner',
     review: '每次验收时',
   },
