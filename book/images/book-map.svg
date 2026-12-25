@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 392" width="870" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" role="img" aria-label="全书地图：六个部分与 16 章">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#5b6573"/></marker></defs>
+<rect width="870" height="392" fill="#ffffff"/>
+<text x="435.0" y="30" font-size="18" fill="#1f2933" text-anchor="middle" font-weight="700">全书地图：六个部分与 16 章</text>
+<rect x="20" y="50" width="266" height="150" rx="10" fill="#ffffff" stroke="#3b74c4" stroke-width="1.5"/>
+<path d="M30,50 H276 a10,10 0 0 1 10,10 V84 H20 V60 a10,10 0 0 1 10,-10 Z" fill="#e8f1fd"/>
+<text x="34" y="73" font-size="14.5" fill="#1f2933" font-weight="700">第一部分 · 认知与诊断</text>
+<text x="34" y="106" font-size="13" fill="#1f2933">1 企业 AI 为什么难以稳定产出</text>
+<text x="34" y="126" font-size="13" fill="#1f2933">2 自诊断：定位真实问题</text>
+<text x="34" y="146" font-size="13" fill="#1f2933">3 认知校准：AI 的能力边界</text>
+<rect x="302" y="50" width="266" height="150" rx="10" fill="#ffffff" stroke="#3a8f5c" stroke-width="1.5"/>
+<path d="M312,50 H558 a10,10 0 0 1 10,10 V84 H302 V60 a10,10 0 0 1 10,-10 Z" fill="#e7f5ec"/>
+<text x="316" y="73" font-size="14.5" fill="#1f2933" font-weight="700">第二部分 · 方法与基础</text>
+<text x="316" y="106" font-size="13" fill="#1f2933">4 从单次生成到可复现工作流</text>
+<text x="316" y="126" font-size="13" fill="#1f2933">5 数据、知识与上下文</text>
+<rect x="584" y="50" width="266" height="150" rx="10" fill="#ffffff" stroke="#c98422" stroke-width="1.5"/>
+<path d="M594,50 H840 a10,10 0 0 1 10,10 V84 H584 V60 a10,10 0 0 1 10,-10 Z" fill="#fdf1e1"/>
+<text x="598" y="73" font-size="14.5" fill="#1f2933" font-weight="700">第三部分 · 执行与落地</text>
+<text x="598" y="106" font-size="13" fill="#1f2933">6 场景落地：最小闭环设计</text>
+<text x="598" y="126" font-size="13" fill="#1f2933">7 员工工作方法：人机协作日常</text>
+<text x="598" y="146" font-size="13" fill="#1f2933">8 从 1 到 N：多场景扩展</text>
+<rect x="20" y="206" width="266" height="150" rx="10" fill="#ffffff" stroke="#6b5ca5" stroke-width="1.5"/>
+<path d="M30,206 H276 a10,10 0 0 1 10,10 V238 H20 V214 a10,10 0 0 1 10,-10 Z" fill="#efeaf9"/>
+<text x="34" y="227" font-size="14.5" fill="#1f2933" font-weight="700">第四部分 · 进阶决策</text>
+<text x="34" y="260" font-size="13" fill="#1f2933">9 Agent 与自动化治理</text>
+<text x="34" y="280" font-size="13" fill="#1f2933">10 RAG、微调与多模态适用判断</text>
+<rect x="302" y="206" width="266" height="150" rx="10" fill="#ffffff" stroke="#2f7f83" stroke-width="1.5"/>
+<path d="M312,206 H558 a10,10 0 0 1 10,10 V238 H302 V214 a10,10 0 0 1 10,-10 Z" fill="#e3f3f3"/>
+<text x="316" y="227" font-size="14.5" fill="#1f2933" font-weight="700">第五部分 · 度量与治理</text>
+<text x="316" y="260" font-size="13" fill="#1f2933">11 价值评估与评测体系</text>
+<text x="316" y="280" font-size="13" fill="#1f2933">12 治理与组织协同</text>
+<text x="316" y="300" font-size="13" fill="#1f2933">13 人机协同与组织生产方式</text>
+<text x="316" y="320" font-size="13" fill="#1f2933">14 AI 依赖、韧性与运营准备度</text>
+<text x="316" y="340" font-size="13" fill="#1f2933">15 安全与合规</text>
+<rect x="584" y="206" width="266" height="150" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<path d="M594,206 H840 a10,10 0 0 1 10,10 V238 H584 V214 a10,10 0 0 1 10,-10 Z" fill="#f1f3f5"/>
+<text x="598" y="227" font-size="14.5" fill="#1f2933" font-weight="700">第六部分 · 案例与收束</text>
+<text x="598" y="260" font-size="13" fill="#1f2933">16 公开案例、教学情景与案例集</text>
+<text x="598" y="280" font-size="13" fill="#1f2933">附录 A–G 模板、指标与参考资料</text>
+<text x="435" y="382" font-size="12" fill="#5b6573" text-anchor="middle">按顺序读是一套完整方法；按问题读，每一章也能独立使用。</text>
+</svg>

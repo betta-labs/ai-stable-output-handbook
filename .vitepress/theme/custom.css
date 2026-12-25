@@ -310,6 +310,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .VPDoc th:first-child, .VPDoc td:first-child { padding-left: 10px; }
 .VPDoc table a { font-weight: 560; }
 
+/* Figures stay inside the reading column and open in a zoomable overlay. */
+.VPDoc img { max-width: 100%; height: auto; cursor: zoom-in; }
+.VPDoc p:has(> img) { margin: 28px 0 6px; }
+.VPDoc p:has(> img)::after { content: "点击图片放大查看"; display: block; margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; letter-spacing: 0.02em; }
+html.figure-zoom-open { overflow: hidden; }
+.figure-zoom { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: var(--color-ink-deep); }
+.figure-zoom__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; color: #f6f5f0; font-family: var(--font-ui); font-size: 13px; }
+.figure-zoom__hint { color: rgba(246, 245, 240, 0.78); }
+.figure-zoom__actions { display: flex; align-items: center; gap: 8px; }
+.figure-zoom__actions button { min-width: 38px; height: 38px; padding: 0 12px; border: 1px solid rgba(246, 245, 240, 0.35); border-radius: var(--radius-sm); color: #f6f5f0; background: transparent; font-size: 16px; line-height: 1; cursor: pointer; }
+.figure-zoom__actions button:hover { background: rgba(246, 245, 240, 0.12); }
+.figure-zoom__actions button:disabled { opacity: 0.35; cursor: default; }
+.figure-zoom__actions .figure-zoom__close { font-size: 13px; }
+.figure-zoom__scale { min-width: 48px; text-align: center; color: #f6f5f0; font-variant-numeric: tabular-nums; }
+.figure-zoom__stage { flex: 1; display: flex; padding: 0 18px 24px; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.figure-zoom__stage img { flex: none; margin: auto; max-width: none; height: auto; border-radius: var(--radius-sm); background: #fff; cursor: default; }
+
 /* Code */
 .VPDoc :not(pre) > code { padding: 0.16em 0.38em; border: 1px solid var(--color-border); border-radius: 3px; color: var(--color-brand-hover); background: var(--color-surface-muted); font-size: 0.84em; font-weight: 500; }
 .VPDoc div[class*='language-'] { margin: 26px 0 32px; border: 1px solid #343a35; border-radius: var(--radius-md); background: var(--color-code); box-shadow: none; }
@@ -536,7 +553,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .VPDoc h3 { margin-top: 32px; font-size: 1.12rem; }
   .VPDoc p, .VPDoc li { font-size: 16px; line-height: 1.82; }
   .doc-context { margin-bottom: 18px; font-size: 9px; }
-  .VPDoc table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: normal; }
+  .VPDoc table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; white-space: normal; }
+  .figure-zoom__bar { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 14px; }
+  .figure-zoom__stage { padding: 0 10px 16px; }
   .VPDoc th, .VPDoc td { min-width: 116px; padding: 11px 12px; }
   .VPDoc div[class*='language-'] { border-radius: var(--radius-sm); }
   .VPDoc div[class*='language-'] pre { padding: 20px; }
@@ -608,6 +627,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .VPDoc .content-container, .VPDoc.has-aside .content-container { max-width: none; }
   .VPDoc h2, .VPDoc h3 { break-after: avoid; }
   .VPDoc table, .VPDoc blockquote, .VPDoc div[class*='language-'] { break-inside: avoid; }
+  .VPDoc p:has(> img)::after { content: none; }
+  .figure-zoom { display: none !important; }
   .VPDoc a { color: inherit; text-decoration: none; }
 }
 

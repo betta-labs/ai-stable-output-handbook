@@ -127,6 +127,39 @@ if changed_count > 0:
 PYEOF
 
 # ====================
+# 3.2 后处理：合并图片图注
+# Pandoc 把 ![alt](path) 转成带自动编号的 #figure，紧随其后的 Markdown 斜体图注
+# （图 6-1 …）会变成第二个图注。这里把两者合并成一个 figure，沿用正文里的“图 N-M”编号。
+# ====================
+python3 - "$GEN" << 'PYEOF'
+import sys, os, glob, re
+
+gen_dir = sys.argv[1]
+pattern = re.compile(
+    r"#figure\(image\(([^\n]*?)\),\s*\n\s*caption:\s*\[\s*\n.*?\n\s*\]\s*\n\)\s*\n\s*\n#emph\[(图\s+[^\]]*?)\]",
+    re.S,
+)
+merged = 0
+for fpath in sorted(glob.glob(os.path.join(gen_dir, "*.typ"))):
+    with open(fpath, "r") as f:
+        text = f.read()
+
+    def repl(match):
+        image_args = match.group(1)
+        caption = " ".join(match.group(2).split())
+        return f"#figure(image({image_args}),\n  caption: [{caption}]\n)"
+
+    new_text, count = pattern.subn(repl, text)
+    if count:
+        with open(fpath, "w") as f:
+            f.write(new_text)
+        merged += count
+
+if merged:
+    print(f"  [post-process] merged image captions in {merged} figures")
+PYEOF
+
+# ====================
 # 3.5 后处理：解析书内章节跳转为 Typst 真实标签，站外入口映射为阅读站 URL
 # ====================
 python3 - "$GEN" "$SRC_MAP_FILE" "$ROOT/.vitepress/page-meta.ts" << 'PYEOF'
@@ -213,6 +246,8 @@ for fpath in sorted(glob.glob(os.path.join(gen_dir, "*.typ"))):
         content = f.read()
     new_content = label_pat.sub(replace_label_link, content)
     new_content = file_pat.sub(make_replace_file_link(src_dir), new_content)
+    # 正文图片按源码相对路径写（book/chapters/../images/x.svg）；generated/ 在 tools/pdf/ 下，需重定位到 book/images/。
+    new_content = new_content.replace('image("../images/', 'image("../../../book/images/')
     if new_content != content:
         with open(fpath, "w", encoding="utf-8") as f:
             f.write(new_content)

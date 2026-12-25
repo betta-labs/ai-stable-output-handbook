@@ -169,7 +169,10 @@
     it
   }
 
-  // ============ 图片 figure（当前全书无图片，预留）============
+  // ============ 图片 figure ============
+  // 图注来自正文里的“图 N-M …”，由 build.sh 合并进 Pandoc 生成的图片 figure；
+  // 关闭 Typst 自动编号，避免出现“Figure 1”与“图 6-1”两个图注。
+  show figure: set figure(numbering: none)
   show figure.where(kind: "image"): it => {
     block(above: 10pt, below: 10pt, breakable: false)[#it]
   }
