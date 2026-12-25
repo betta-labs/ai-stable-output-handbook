@@ -6,12 +6,11 @@ import { useData } from 'vitepress'
 const { page } = useData()
 
 const chapterParts = [
-  { max: 3, label: 'PART I · 认知与诊断' },
-  { max: 5, label: 'PART II · 方法与基础' },
-  { max: 8, label: 'PART III · 执行与落地' },
-  { max: 10, label: 'PART IV · 进阶决策' },
-  { max: 15, label: 'PART V · 度量与治理' },
-  { max: 16, label: 'PART VI · 案例与收束' },
+  { max: 3, label: 'PART I · 选对问题' },
+  { max: 7, label: 'PART II · 做出第一个' },
+  { max: 11, label: 'PART III · 扩大与深化' },
+  { max: 15, label: 'PART IV · 治理、组织与底线' },
+  { max: 16, label: 'PART V · 案例与收束' },
 ]
 
 const context = computed(() => {
@@ -20,7 +19,7 @@ const context = computed(() => {
   if (source.startsWith('handbook/')) {
     if (source === 'handbook/preface.md') return { part: 'THE HANDBOOK', label: 'PREFACE · 自序' }
     if (source === 'handbook/afterword.md') return { part: 'THE HANDBOOK', label: 'AFTERWORD · 后记' }
-    if (source === 'handbook/ai-strategy-and-alignment.md') return { part: 'PART I · 认知与诊断', label: 'OPENING · 战略与业务对齐' }
+    if (source === 'handbook/ai-strategy-and-alignment.md') return { part: 'PART I · 选对问题', label: 'OPENING · 战略与业务对齐' }
     const chapter = Number(title.match(/第\s*(\d+)\s*章/)?.[1] ?? 0)
     if (chapter) {
       const part = chapterParts.find((item) => chapter <= item.max)?.label ?? 'THE HANDBOOK'

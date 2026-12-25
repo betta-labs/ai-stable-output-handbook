@@ -4,7 +4,7 @@
 
 export const REPO_BLOB_BASE = 'https://github.com/betta-labs/enterprise-ai-handbook/blob/main/'
 
-export const APPENDIX_FILE = '17-附录A-可直接复用的清单与模板.md'
+export const APPENDIX_FILE = 'book/appendices/app-a-templates.md'
 
 export const SCHEMA_ASSETS = [
   {
@@ -52,7 +52,7 @@ export const SUPPORTING_SCHEMAS = [
 
 export function renderSchemaTable() {
   const rows = SCHEMA_ASSETS.map((asset) => {
-    const label = `[第 ${asset.template} 节 ${asset.name}](./${APPENDIX_FILE}#${asset.anchor})`
+    const label = `[第 ${asset.template} 节 ${asset.name}](../${APPENDIX_FILE}#${asset.anchor})`
     const schema = `[${asset.schema.split('/').pop()}](${REPO_BLOB_BASE}${asset.schema})`
     const example = `[${asset.example.split('/').pop()}](${REPO_BLOB_BASE}${asset.example})`
     return `| ${label} | ${schema} | ${example} | ${asset.note} |`

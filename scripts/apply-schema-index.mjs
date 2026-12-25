@@ -6,7 +6,7 @@ import path from 'node:path'
 import { renderSchemaTable, renderSupportingTable } from './schema-index.mjs'
 
 const ROOT = process.cwd()
-const DOCS = ['templates.md', 'schemas/README.md']
+const DOCS = ['site/templates.md', 'schemas/README.md']
 const BLOCKS = [
   ['schema-index', renderSchemaTable()],
   ['schema-output', renderSupportingTable()],
@@ -40,9 +40,9 @@ if (check) {
     console.error('映射表与 scripts/schema-index.mjs 不一致，请运行 pnpm schemas:index')
     process.exit(1)
   }
-  console.log('映射表校验通过：templates.md 与 schemas/README.md 均与 schema-index 一致')
+  console.log('映射表校验通过：site/templates.md 与 schemas/README.md 均与 schema-index 一致')
 } else if (changed) {
-  console.log('已更新 templates.md 与 schemas/README.md 的映射表')
+  console.log('已更新 site/templates.md 与 schemas/README.md 的映射表')
 } else {
   console.log('映射表已是最新')
 }

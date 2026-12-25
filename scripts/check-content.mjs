@@ -7,6 +7,8 @@ const SKIP = new Set([
     ".git",
     ".vitepress",
     ".handbook",
+    ".workbuddy",
+    ".pnpm-store",
     "dist",
 ]);
 

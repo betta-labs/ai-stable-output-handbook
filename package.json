@@ -13,7 +13,6 @@
     "lint:validation": "node scripts/check-validation.mjs",
     "meta:templates": "node scripts/apply-template-meta.mjs",
     "schemas:index": "node scripts/apply-schema-index.mjs",
-    "lint:rules": "node scripts/check-content.mjs --list-rules",
     "test:site": "node scripts/check-site.mjs",
     "generate:geo": "node scripts/generate-geo.mjs",
     "generate:og": "node scripts/generate-og.mjs",

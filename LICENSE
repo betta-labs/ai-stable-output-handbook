@@ -21,3 +21,8 @@
 ## 完整许可协议文本
 
 完整协议文本请访问：https://creativecommons.org/licenses/by-nc/4.0/legalcode.zh
+
+
+## 代码许可
+
+本仓库中的程序代码、校验脚本、VitePress 站点配置与 PDF 构建工具（`scripts/`、`.vitepress/`、`.github/`、`tools/` 等）单独采用 MIT 许可，详见 [LICENSE-CODE](LICENSE-CODE)。书稿正文、模板、图表与案例内容仍适用上述 CC BY-NC 4.0 许可。

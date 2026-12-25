@@ -1,7 +1,7 @@
 # book.yaml — 全书结构清单（唯一事实源）
 # 哪些内容属于这本书、顺序如何，全部在此声明。
 # 新增文件不会自动进入书，必须在此显式加入。
-# build.sh 读取本文件，按顺序执行 Pandoc → Typst → PDF。
+# tools/pdf/build.sh 读取本文件，按顺序执行 Pandoc → Typst → PDF。
 
 title: 企业 AI 落地实战手册
 version: v3.0.0
@@ -11,9 +11,9 @@ lang: zh-CN
 
 # 前置内容（封面之后、正文之前）
 frontmatter:
-  - src: 00-自序.md
+  - src: book/frontmatter/preface.md
     out: 00-preface.typ
-  - src: 01-开篇-企业AI战略与业务对齐.md
+  - src: book/frontmatter/ai-strategy-and-alignment.md
     out: 00-opening.typ
 
 # 正文：按 Part 分组（与 README.md 及在线站点 6 分部结构保持一致）
@@ -22,82 +22,82 @@ parts:
     title: 认知与诊断
     subtitle: 理解企业 AI 为什么难以稳定产出
     chapters:
-      - src: 01-第1章-企业AI为什么难以稳定产出.md
+      - src: book/chapters/ch01-why-ai-output-is-unstable.md
         out: chapter-01.typ
-      - src: 02-第2章-自诊断：定位你的真实问题.md
+      - src: book/chapters/ch02-diagnose-your-constraint.md
         out: chapter-02.typ
-      - src: 03-第3章-认知校准：AI的真实能力边界.md
+      - src: book/chapters/ch03-calibrate-ai-capabilities.md
         out: chapter-03.typ
 
   - number: II
     title: 方法与基础
     subtitle: 从单次生成到可复现工作流与上下文底座
     chapters:
-      - src: 04-第4章-从单次生成到可复现工作流.md
+      - src: book/chapters/ch04-from-generation-to-reproducible-workflows.md
         out: chapter-04.typ
-      - src: 05-第5章-数据与知识：稳定产出的地基.md
+      - src: book/chapters/ch05-data-knowledge-and-context.md
         out: chapter-05.typ
 
   - number: III
     title: 执行与落地
     subtitle: 从最小闭环、员工日常协作到多场景扩展
     chapters:
-      - src: 06-第6章-场景落地：最小闭环设计.md
+      - src: book/chapters/ch06-design-a-minimum-closed-loop.md
         out: chapter-06.typ
-      - src: 07-第7章-员工工作方法：人机协作的日常实践.md
+      - src: book/chapters/ch07-daily-human-ai-collaboration.md
         out: chapter-07.typ
-      - src: 08-第8章-从1到N：多场景扩展与优先级管理.md
+      - src: book/chapters/ch08-scale-use-cases-with-priority.md
         out: chapter-08.typ
 
   - number: IV
     title: 进阶决策
     subtitle: Agent 受控编排与专项能力适用判断
     chapters:
-      - src: 09-第9章-Agent与自动化：决策框架与治理要点.md
+      - src: book/chapters/ch09-agent-and-automation-governance.md
         out: chapter-09.typ
-      - src: 10-第10章-能力专题：RAG、微调与多模态的适用判断.md
+      - src: book/chapters/ch10-rag-finetuning-and-multimodal.md
         out: chapter-10.typ
 
   - number: V
     title: 度量与治理
     subtitle: 用证据决策，用组织协同、韧性与合规保障运行
     chapters:
-      - src: 11-第11章-价值评估与评测体系：如何算清AI的账.md
+      - src: book/chapters/ch11-value-and-evaluation.md
         out: chapter-11.typ
-      - src: 12-第12章-治理与组织协同.md
+      - src: book/chapters/ch12-governance-and-organization.md
         out: chapter-12.typ
-      - src: 13-第13章-人机协同与组织生产方式.md
+      - src: book/chapters/ch13-human-ai-collaboration-and-work.md
         out: chapter-13.typ
-      - src: 14-第14章-AI依赖与组织韧性.md
+      - src: book/chapters/ch14-ai-dependency-and-resilience.md
         out: chapter-14.typ
-      - src: 15-第15章-安全与合规.md
+      - src: book/chapters/ch15-security-and-compliance.md
         out: chapter-15.typ
 
   - number: VI
     title: 案例与收束
     subtitle: 从公开案例与教学情景中学习控制，而非制造效果幻觉
     chapters:
-      - src: 16-第16章-完整案例集.md
+      - src: book/chapters/ch16-public-cases-and-teaching-scenarios.md
         out: chapter-16.typ
 
 # 后置内容
 backmatter:
-  - src: 24-后记-从个人提效到企业级稳定产出.md
+  - src: book/chapters/afterword.md
     out: 99-afterword.typ
 
 # 附录
 appendices:
-  - src: 17-附录A-可直接复用的清单与模板.md
+  - src: book/appendices/app-a-templates.md
     out: appendix-a.typ
-  - src: 18-附录B-常用指标与评测方法.md
+  - src: book/appendices/app-b-metrics.md
     out: appendix-b.typ
-  - src: 19-附录C-工具与平台参考.md
+  - src: book/appendices/app-c-tools.md
     out: appendix-c.typ
-  - src: 20-附录D-资料出处与延伸阅读.md
+  - src: book/appendices/app-d-sources.md
     out: appendix-d.typ
-  - src: 21-附录E-关于作者与进一步交流.md
+  - src: book/appendices/app-e-author.md
     out: appendix-e.typ
-  - src: 22-附录F-术语表.md
+  - src: book/appendices/app-f-glossary.md
     out: appendix-f.typ
-  - src: 23-附录G-AI-Failure-Casebook.md
+  - src: book/appendices/app-g-failure-casebook.md
     out: appendix-g.typ

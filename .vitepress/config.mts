@@ -51,6 +51,31 @@ for (const source of Object.keys(pageRoutes)) {
 const sourceByRewritten = new Map<string, string>()
 for (const [source, rewritten] of Object.entries(pageRoutes)) sourceByRewritten.set(rewritten, source)
 
+// 章题短名集中维护：侧栏与导航只引用此表，避免长章题在全站多处重复维护。
+const CHAPTER_SHORT_TITLES: Record<string, string> = {
+  '/handbook/preface': '自序',
+  '/handbook/ai-strategy-and-alignment': '开篇 企业 AI 战略与业务对齐',
+  '/handbook/why-ai-output-is-unstable': '第 1 章 企业 AI 为什么难以稳定产出',
+  '/handbook/diagnose-your-constraint': '第 2 章 自诊断：定位你的真实问题',
+  '/handbook/calibrate-ai-capabilities': '第 3 章 认知校准：AI 的真实能力边界',
+  '/handbook/from-generation-to-reproducible-workflows': '第 4 章 从单次生成到可复现工作流',
+  '/handbook/data-knowledge-and-context': '第 5 章 数据、知识与上下文',
+  '/handbook/design-a-minimum-closed-loop': '第 6 章 场景落地：最小闭环设计',
+  '/handbook/daily-human-ai-collaboration': '第 7 章 员工工作方法：人机协作的日常实践',
+  '/handbook/scale-use-cases-with-priority': '第 8 章 从 1 到 N：多场景扩展与优先级管理',
+  '/handbook/agent-and-automation-governance': '第 9 章 Agent 与自动化：决策框架与治理要点',
+  '/handbook/rag-finetuning-and-multimodal': '第 10 章 能力专题：RAG、微调与多模态的适用判断',
+  '/handbook/value-and-evaluation': '第 11 章 价值评估与评测体系',
+  '/handbook/governance-and-organization': '第 12 章 治理与组织协同',
+  '/handbook/human-ai-collaboration-and-work': '第 13 章 人机协同与组织生产方式',
+  '/handbook/ai-dependency-and-resilience': '第 14 章 AI 依赖、韧性与运营准备度',
+  '/handbook/security-and-compliance': '第 15 章 安全与合规',
+  '/handbook/public-cases-and-teaching-scenarios': '第 16 章 公开案例、教学情景与完整案例集',
+  '/handbook/afterword': '后记 从个人提效到企业级稳定产出',
+}
+
+const chapterLink = (link: string) => ({ text: CHAPTER_SHORT_TITLES[link] ?? link, link })
+
 const handbookSidebar: DefaultTheme.SidebarItem[] = [
   { text: '阅读入口', collapsed: false, items: [
     { text: '从问题开始', link: '/start' },
@@ -58,37 +83,35 @@ const handbookSidebar: DefaultTheme.SidebarItem[] = [
     { text: '角色化快速开始', link: '/quickstart' },
     { text: '高管执行摘要', link: '/executive-summary' },
     { text: '模板与 L0 资产', link: '/templates' },
-    { text: '自序', link: '/handbook/preface' }
+    chapterLink('/handbook/preface')
   ] },
-  { text: '第一部分：认知与诊断', collapsed: false, items: [
-    { text: '开篇：企业 AI 战略与业务对齐', link: '/handbook/ai-strategy-and-alignment' },
-    { text: '第 1 章：企业 AI 为什么难以稳定产出', link: '/handbook/why-ai-output-is-unstable' },
-    { text: '第 2 章：自诊断：定位你的真实问题', link: '/handbook/diagnose-your-constraint' },
-    { text: '第 3 章：认知校准：AI 的真实能力边界', link: '/handbook/calibrate-ai-capabilities' }
+  { text: '一、选对问题', collapsed: false, items: [
+    chapterLink('/handbook/ai-strategy-and-alignment'),
+    chapterLink('/handbook/why-ai-output-is-unstable'),
+    chapterLink('/handbook/diagnose-your-constraint'),
+    chapterLink('/handbook/calibrate-ai-capabilities')
   ] },
-  { text: '第二部分：方法与基础', collapsed: true, items: [
-    { text: '第 4 章：从单次生成到可复现工作流', link: '/handbook/from-generation-to-reproducible-workflows' },
-    { text: '第 5 章：数据、知识与上下文：稳定产出与 Agent 协作的运行底座', link: '/handbook/data-knowledge-and-context' }
+  { text: '二、做出第一个', collapsed: true, items: [
+    chapterLink('/handbook/from-generation-to-reproducible-workflows'),
+    chapterLink('/handbook/data-knowledge-and-context'),
+    chapterLink('/handbook/design-a-minimum-closed-loop'),
+    chapterLink('/handbook/daily-human-ai-collaboration')
   ] },
-  { text: '第三部分：执行与落地', collapsed: true, items: [
-    { text: '第 6 章：场景落地：最小闭环设计', link: '/handbook/design-a-minimum-closed-loop' },
-    { text: '第 7 章：员工工作方法：人机协作的日常实践', link: '/handbook/daily-human-ai-collaboration' },
-    { text: '第 8 章：从 1 到 N：多场景扩展与优先级管理', link: '/handbook/scale-use-cases-with-priority' }
+  { text: '三、扩大与深化', collapsed: true, items: [
+    chapterLink('/handbook/scale-use-cases-with-priority'),
+    chapterLink('/handbook/agent-and-automation-governance'),
+    chapterLink('/handbook/rag-finetuning-and-multimodal'),
+    chapterLink('/handbook/value-and-evaluation')
   ] },
-  { text: '第四部分：进阶决策', collapsed: true, items: [
-    { text: '第 9 章：Agent 与自动化：决策框架与治理要点', link: '/handbook/agent-and-automation-governance' },
-    { text: '第 10 章：能力专题：RAG、Agentic retrieval、记忆、微调与多模态的适用判断', link: '/handbook/rag-finetuning-and-multimodal' }
+  { text: '四、治理、组织与底线', collapsed: true, items: [
+    chapterLink('/handbook/governance-and-organization'),
+    chapterLink('/handbook/human-ai-collaboration-and-work'),
+    chapterLink('/handbook/ai-dependency-and-resilience'),
+    chapterLink('/handbook/security-and-compliance')
   ] },
-  { text: '第五部分：度量与治理', collapsed: true, items: [
-    { text: '第 11 章：价值评估与评测体系：如何算清 AI 的账', link: '/handbook/value-and-evaluation' },
-    { text: '第 12 章：让结果长期可靠：评测、治理与组织协同', link: '/handbook/governance-and-organization' },
-    { text: '第 13 章：人机协同与组织生产方式：从对话辅助到目标受托', link: '/handbook/human-ai-collaboration-and-work' },
-    { text: '第 14 章：AI 依赖、韧性与运营准备度', link: '/handbook/ai-dependency-and-resilience' },
-    { text: '第 15 章：安全与合规：企业 AI 不可回避的问题', link: '/handbook/security-and-compliance' }
-  ] },
-  { text: '第六部分：案例与收束', collapsed: true, items: [
-    { text: '第 16 章：公开案例、教学情景与完整案例集', link: '/handbook/public-cases-and-teaching-scenarios' },
-    { text: '后记：从个人提效到企业级稳定产出', link: '/handbook/afterword' }
+  { text: '案例与收束', collapsed: true, items: [
+    chapterLink('/handbook/public-cases-and-teaching-scenarios'),
+    chapterLink('/handbook/afterword')
   ] },
   { text: '附录与方法资产', collapsed: true, items: [
     { text: '模板总览', link: '/templates' },
@@ -163,14 +186,14 @@ function sourceForPage(page: string): string {
 
 // FAQPage 的 question 在此维护，answer 一律取正文「直接回答」块原文，避免结构化数据与页面内容漂移。
 const learnFaqQuestions: Record<string, string> = {
-  'learn/enterprise-ai/implementation.md': '企业 AI 怎么落地？',
-  'learn/enterprise-ai/minimum-closed-loop.md': '企业 AI 最小闭环怎么设计？',
-  'learn/enterprise-ai/roi.md': '企业 AI ROI 怎么算才不算“假账”？',
-  'learn/ai-agent/governance.md': '企业 AI Agent 如何治理？',
-  'learn/ai-agent/workflow-vs-agent.md': 'AI Agent 和 AI 工作流有什么区别？什么时候才需要 Agent？',
-  'learn/ai-reliability/output-quality.md': 'AI 输出不稳定怎么办？',
-  'learn/ai-reliability/knowledge-base.md': '企业 AI 知识库怎么建设？为什么把文档全丢进 RAG 不够？',
-  'learn/ai-reliability/evaluation.md': 'AI 效果怎么评测？'
+  'site/learn/enterprise-ai/implementation.md': '企业 AI 怎么落地？',
+  'site/learn/enterprise-ai/minimum-closed-loop.md': '企业 AI 最小闭环怎么设计？',
+  'site/learn/enterprise-ai/roi.md': '企业 AI ROI 怎么算才不算“假账”？',
+  'site/learn/ai-agent/governance.md': '企业 AI Agent 如何治理？',
+  'site/learn/ai-agent/workflow-vs-agent.md': 'AI Agent 和 AI 工作流有什么区别？什么时候才需要 Agent？',
+  'site/learn/ai-reliability/output-quality.md': 'AI 输出不稳定怎么办？',
+  'site/learn/ai-reliability/knowledge-base.md': '企业 AI 知识库怎么建设？为什么把文档全丢进 RAG 不够？',
+  'site/learn/ai-reliability/evaluation.md': 'AI 效果怎么评测？'
 }
 
 function directAnswer(source: string): string | undefined {
@@ -215,33 +238,33 @@ const slugifyHeading = (text: string) => text.trim().toLowerCase()
   .replace(/-+/g, '-')
   .replace(/^-+|-+$/g, '')
 
-const GLOSSARY_SOURCE = '22-附录F-术语表.md'
-const APPENDIX_A_SOURCE = '17-附录A-可直接复用的清单与模板.md'
+const GLOSSARY_SOURCE = 'book/appendices/app-f-glossary.md'
+const APPENDIX_A_SOURCE = 'book/appendices/app-a-templates.md'
 const APPENDIX_A_ROUTE = routeForSource(APPENDIX_A_SOURCE)
-const IMPLEMENTATION_SOURCE = 'learn/enterprise-ai/implementation.md'
+const IMPLEMENTATION_SOURCE = 'site/learn/enterprise-ai/implementation.md'
 // TechArticle 只用于确实讨论工程、数据、评测或安全控制的页面；战略与组织章节仍保留 Article。
 const TECH_ARTICLE_SOURCES = new Set([
-  '04-第4章-从单次生成到可复现工作流.md',
-  '05-第5章-数据与知识：稳定产出的地基.md',
-  '09-第9章-Agent与自动化：决策框架与治理要点.md',
-  '10-第10章-能力专题：RAG、微调与多模态的适用判断.md',
-  '11-第11章-价值评估与评测体系：如何算清AI的账.md',
-  '14-第14章-AI依赖与组织韧性.md',
-  '15-第15章-安全与合规.md',
-  '16-第16章-完整案例集.md',
+  'book/chapters/ch04-from-generation-to-reproducible-workflows.md',
+  'book/chapters/ch05-data-knowledge-and-context.md',
+  'book/chapters/ch09-agent-and-automation-governance.md',
+  'book/chapters/ch10-rag-finetuning-and-multimodal.md',
+  'book/chapters/ch11-value-and-evaluation.md',
+  'book/chapters/ch14-ai-dependency-and-resilience.md',
+  'book/chapters/ch15-security-and-compliance.md',
+  'book/chapters/ch16-public-cases-and-teaching-scenarios.md',
   APPENDIX_A_SOURCE,
-  '18-附录B-常用指标与评测方法.md',
-  '19-附录C-工具与平台参考.md',
-  '23-附录G-AI-Failure-Casebook.md',
-  'learn/ai-agent/governance.md',
-  'learn/ai-agent/workflow-vs-agent.md',
-  'learn/ai-reliability/evaluation.md',
-  'learn/ai-reliability/knowledge-base.md'
+  'book/appendices/app-b-metrics.md',
+  'book/appendices/app-c-tools.md',
+  'book/appendices/app-g-failure-casebook.md',
+  'site/learn/ai-agent/governance.md',
+  'site/learn/ai-agent/workflow-vs-agent.md',
+  'site/learn/ai-reliability/evaluation.md',
+  'site/learn/ai-reliability/knowledge-base.md'
 ])
 
 function chapterParts() {
   return Object.keys(pageRoutes)
-    .filter((source) => /^01-开篇|^(0[1-9]|1[0-6])-第[0-9]+章|^24-后记/.test(source))
+    .filter((source) => /^book\/frontmatter\/ai-strategy-and-alignment\.md$|^book\/chapters\/ch(0[1-9]|1[0-6])-.*\.md$|^book\/chapters\/afterword\.md$/.test(source))
     .map((source) => ({
       '@type': 'Chapter',
       name: pageMeta[source]?.title ?? source,
@@ -342,7 +365,7 @@ export default defineConfig({
     '.handbook/**',
     '.workbuddy/**',
     '.pnpm-store/**',
-    'book/**',
+    'tools/**',
     'schemas/**',
     'validation/**',
     'node_modules/**',
@@ -554,7 +577,7 @@ export default defineConfig({
     editLink: { pattern: `${REPOSITORY_URL}/edit/main/:path`, text: '在 GitHub 中建议修订' },
     docFooter: { prev: '上一页', next: '下一页' },
     lastUpdated: { text: '最近更新' },
-    footer: { message: '内容采用 CC BY-NC 4.0 许可；商业用途请先获得授权。', copyright: 'Copyright © 2026 Jace · betta-labs' },
+    footer: { message: '书稿内容采用 CC BY-NC 4.0 许可，商业用途请先获得授权；代码与脚本采用 MIT 许可。', copyright: 'Copyright © 2026 Jace · betta-labs' },
     externalLinkIcon: true
   }
 })

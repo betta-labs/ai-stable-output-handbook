@@ -204,7 +204,7 @@ export async function checkSchemas(root) {
   // 模板总览与 schemas/README.md 的映射表必须与 scripts/schema-index.mjs 同源
   const schemaTable = renderSchemaTable()
   const supportingTable = renderSupportingTable()
-  for (const doc of ['templates.md', 'schemas/README.md']) {
+  for (const doc of ['site/templates.md', 'schemas/README.md']) {
     const docAbs = path.join(root, doc)
     if (!(await exists(docAbs))) {
       errors.push(`缺少 ${doc}`)

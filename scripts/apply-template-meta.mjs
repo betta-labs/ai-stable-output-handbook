@@ -7,8 +7,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { TEMPLATE_META, META_VERSION, META_DATE } from './template-meta.mjs'
 
-const APPENDIX = '17-附录A-可直接复用的清单与模板.md'
-const TEMPLATES = 'templates.md'
+const APPENDIX = 'book/appendices/app-a-templates.md'
+const TEMPLATES = 'site/templates.md'
 const INDEX_HEADING = '## 模板主索引：55 个模板的用法与依赖'
 
 export const META_LABELS = ['使用场景', '适用阶段', '前置依赖', '必填字段', '责任角色', '完成标准', '示例', '版本与维护']
@@ -106,7 +106,7 @@ export function renderIndexSection(appendixText) {
   const names = templateNameFromAppendix(appendixText)
   const rows = TEMPLATE_META.map(
     (m) =>
-      `| [第 ${m.n} 节](./${APPENDIX}#tpl-${m.n}) | ${names.get(m.n) ?? ''} | ${m.stage} | ${m.depends} | ${m.owner} |`,
+      `| [第 ${m.n} 节](../${APPENDIX}#tpl-${m.n}) | ${names.get(m.n) ?? ''} | ${m.stage} | ${m.depends} | ${m.owner} |`,
   )
   return [
     INDEX_HEADING,
